@@ -44,6 +44,10 @@ class AttendanceService {
     final month = date.substring(0, 7); // Extract YYYY-MM
 
     if (docSnap.exists) {
+      final data = docSnap.data();
+      if (data != null && data['${meal}Status'] == 'leave' && status != 'leave') {
+        throw Exception('Cannot update attendance: Resident is on approved leave.');
+      }
       final updateData = {
         '${meal}Status': status,
         'markedAt': FieldValue.serverTimestamp(),

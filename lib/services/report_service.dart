@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../models/bill_model.dart';
 import '../models/mess_model.dart';
 import '../models/attendance_record_model.dart';
+import '../core/utils/date_utils.dart';
 
 class ReportService {
   Future<void> generateAndShareReport({
@@ -18,8 +19,8 @@ class ReportService {
   }) async {
     final pdf = pw.Document();
 
-    // Sort attendance by date ascending
-    attendance.sort((a, b) => a.date.compareTo(b.date));
+    final days = AppDateUtils.getDaysInMonth(month);
+    final attendanceMap = {for (var r in attendance) r.date: r};
 
     pdf.addPage(
       pw.MultiPage(
@@ -183,21 +184,29 @@ class ReportService {
             pw.TableHelper.fromTextArray(
               headers: ['Date', 'Morning Status', 'Evening Status', 'Marked By'],
               data: List<List<String>>.generate(
-                attendance.length,
+                days.length,
                 (index) {
-                  final record = attendance[index];
-                  String displayDate = record.date;
-                  try {
-                    final dateObj = DateFormat('yyyy-MM-dd').parse(record.date);
-                    displayDate = DateFormat('dd MMM yyyy (E)').format(dateObj);
-                  } catch (_) {}
+                  final day = days[index];
+                  final dateStr = AppDateUtils.formatDateForDb(day);
+                  final record = attendanceMap[dateStr];
 
-                  return [
-                    displayDate,
-                    record.morningStatus.toUpperCase(),
-                    record.eveningStatus.toUpperCase(),
-                    record.markedBy.isEmpty ? 'System/Auto' : record.markedBy,
-                  ];
+                  final displayDate = DateFormat('dd MMM yyyy (E)').format(day);
+
+                  if (record != null) {
+                    return [
+                      displayDate,
+                      record.morningStatus.toUpperCase(),
+                      record.eveningStatus.toUpperCase(),
+                      record.markedBy.isEmpty ? 'System/Auto' : record.markedBy,
+                    ];
+                  } else {
+                    return [
+                      displayDate,
+                      'PENDING',
+                      'PENDING',
+                      '--',
+                    ];
+                  }
                 },
               ),
               headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white, fontSize: 9),

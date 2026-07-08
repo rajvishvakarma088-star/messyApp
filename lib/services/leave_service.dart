@@ -229,12 +229,8 @@ class LeaveService {
           recSnap.id,
         );
         batch.update(recRef, {
-          'morningStatus': markMorning && existing.morningStatus != 'ate'
-              ? 'leave'
-              : existing.morningStatus,
-          'eveningStatus': markEvening && existing.eveningStatus != 'ate'
-              ? 'leave'
-              : existing.eveningStatus,
+          'morningStatus': markMorning ? 'leave' : existing.morningStatus,
+          'eveningStatus': markEvening ? 'leave' : existing.eveningStatus,
           'markedAt': FieldValue.serverTimestamp(),
           'markedBy': reviewerId,
         });
