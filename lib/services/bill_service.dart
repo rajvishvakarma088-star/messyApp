@@ -2,7 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/bill_model.dart';
 import '../models/mess_model.dart';
 import '../models/member_model.dart';
-import '../models/attendance_record_model.dart';
 import '../models/leave_model.dart';
 import '../core/utils/bill_calculator.dart';
 import 'attendance_service.dart';
@@ -11,10 +10,14 @@ class BillService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
   final AttendanceService _attendanceService = AttendanceService();
 
-  Future<void> generateBill(String messId, String memberId, String month) async {
+  Future<BillModel?> generateBill(
+    String messId,
+    String memberId,
+    String month,
+  ) async {
     // 1. Fetch Mess Model
     final messDoc = await _db.collection('messes').doc(messId).get();
-    if (!messDoc.exists || messDoc.data() == null) return;
+    if (!messDoc.exists || messDoc.data() == null) return null;
     final mess = MessModel.fromJson(messDoc.data()!, messDoc.id);
 
     // 2. Fetch Member Model
@@ -24,11 +27,15 @@ class BillService {
         .collection('members')
         .doc(memberId)
         .get();
-    if (!memberDoc.exists || memberDoc.data() == null) return;
+    if (!memberDoc.exists || memberDoc.data() == null) return null;
     final member = MemberModel.fromJson(memberDoc.data()!, memberDoc.id);
 
     // 3. Fetch Month Attendance Records
-    final attendanceMap = await _attendanceService.getMemberMonthAttendance(messId, memberId, month);
+    final attendanceMap = await _attendanceService.getMemberMonthAttendance(
+      messId,
+      memberId,
+      month,
+    );
     final records = attendanceMap.values.toList();
 
     // 4. Fetch Month Approved Leaves
@@ -55,15 +62,37 @@ class BillService {
       month: month,
     );
 
-    // 6. Write to Firestore
-    await _db
+    // 6. Preserve paid status when regeneration does not change the amount.
+    final billRef = _db
         .collection('messes')
         .doc(messId)
         .collection('bills')
         .doc(month)
         .collection('records')
-        .doc(memberId)
-        .set(calculatedBill.toJson());
+        .doc(memberId);
+
+    final existingSnap = await billRef.get();
+    BillModel billToWrite = calculatedBill;
+
+    if (existingSnap.exists && existingSnap.data() != null) {
+      final existing = BillModel.fromJson(
+        existingSnap.data()!,
+        existingSnap.id,
+      );
+      final amountUnchanged =
+          (existing.totalAmount - calculatedBill.totalAmount).abs() < 0.01;
+
+      if (existing.status == 'paid' && amountUnchanged) {
+        billToWrite = calculatedBill.copyWith(
+          status: existing.status,
+          paidAt: existing.paidAt,
+          paymentMethod: existing.paymentMethod,
+        );
+      }
+    }
+
+    await billRef.set(billToWrite.toJson());
+    return billToWrite;
   }
 
   Future<void> markBillPaid(
@@ -72,6 +101,15 @@ class BillService {
     String month,
     String paymentMethod,
   ) async {
+    const allowedMethods = {'upi', 'cash', 'online'};
+    if (!allowedMethods.contains(paymentMethod)) {
+      throw ArgumentError.value(
+        paymentMethod,
+        'paymentMethod',
+        'Use upi, cash, or online',
+      );
+    }
+
     await _db
         .collection('messes')
         .doc(messId)
@@ -80,13 +118,17 @@ class BillService {
         .collection('records')
         .doc(memberId)
         .update({
-      'status': 'paid',
-      'paidAt': FieldValue.serverTimestamp(),
-      'paymentMethod': paymentMethod,
-    });
+          'status': 'paid',
+          'paidAt': FieldValue.serverTimestamp(),
+          'paymentMethod': paymentMethod,
+        });
   }
 
-  Stream<BillModel?> streamMemberBill(String messId, String memberId, String month) {
+  Stream<BillModel?> streamMemberBill(
+    String messId,
+    String memberId,
+    String month,
+  ) {
     return _db
         .collection('messes')
         .doc(messId)
@@ -95,9 +137,11 @@ class BillService {
         .collection('records')
         .doc(memberId)
         .snapshots()
-        .map((doc) => doc.exists && doc.data() != null
-            ? BillModel.fromJson(doc.data()!, doc.id)
-            : null);
+        .map(
+          (doc) => doc.exists && doc.data() != null
+              ? BillModel.fromJson(doc.data()!, doc.id)
+              : null,
+        );
   }
 
   Stream<List<BillModel>> streamAllBillsForMonth(String messId, String month) {
@@ -108,8 +152,10 @@ class BillService {
         .doc(month)
         .collection('records')
         .snapshots()
-        .map((snap) => snap.docs
-            .map((doc) => BillModel.fromJson(doc.data(), doc.id))
-            .toList());
+        .map(
+          (snap) => snap.docs
+              .map((doc) => BillModel.fromJson(doc.data(), doc.id))
+              .toList(),
+        );
   }
 }

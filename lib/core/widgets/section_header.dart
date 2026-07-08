@@ -31,7 +31,10 @@ class SectionHeader extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: AppTextStyles.headingSmall(context, color: colors.text),
+                  style: AppTextStyles.headingSmall(
+                    context,
+                    color: colors.text,
+                  ),
                 ),
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),
@@ -48,9 +51,10 @@ class SectionHeader extends StatelessWidget {
               onTap: onActionTap,
               child: Text(
                 actionText!,
-                style: AppTextStyles.caption(context, color: colors.yellowDark).copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTextStyles.caption(
+                  context,
+                  color: colors.yellowDark,
+                ).copyWith(fontWeight: FontWeight.bold),
               ),
             ),
         ],

@@ -22,7 +22,7 @@ class _DateScrollerState extends ConsumerState<DateScroller> {
     super.initState();
     // 14 days before, 7 days after
     _dates = AppDateUtils.getRecentDatesRange(before: 14, after: 7);
-    
+
     // Auto-scroll to center on today
     WidgetsBinding.instance.addPostFrameOffsetCallback((_) {
       if (_scrollController.hasClients) {
@@ -71,7 +71,9 @@ class _DateScrollerState extends ConsumerState<DateScroller> {
               decoration: BoxDecoration(
                 color: isSelected
                     ? colors.yellow
-                    : (isToday ? colors.yellowLight.withOpacity(0.5) : colors.card),
+                    : (isToday
+                          ? colors.yellowLight.withOpacity(0.5)
+                          : colors.card),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: isSelected
@@ -86,17 +88,18 @@ class _DateScrollerState extends ConsumerState<DateScroller> {
                 children: [
                   Text(
                     AppDateUtils.formatDayOfWeek(date),
-                    style: AppTextStyles.caption(context, color: isSelected ? colors.bg : colors.text3).copyWith(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 10,
-                    ),
+                    style: AppTextStyles.caption(
+                      context,
+                      color: isSelected ? colors.bg : colors.text3,
+                    ).copyWith(fontWeight: FontWeight.bold, fontSize: 10),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     AppDateUtils.formatDayOfMonth(date),
-                    style: AppTextStyles.headingSmall(context, color: isSelected ? colors.bg : colors.text).copyWith(
-                      fontSize: 14,
-                    ),
+                    style: AppTextStyles.headingSmall(
+                      context,
+                      color: isSelected ? colors.bg : colors.text,
+                    ).copyWith(fontSize: 14),
                   ),
                 ],
               ),
@@ -107,6 +110,7 @@ class _DateScrollerState extends ConsumerState<DateScroller> {
     );
   }
 }
+
 extension _PostFrameCallback on WidgetsBinding {
   void addPostFrameOffsetCallback(FrameCallback callback) {
     addPostFrameCallback(callback);

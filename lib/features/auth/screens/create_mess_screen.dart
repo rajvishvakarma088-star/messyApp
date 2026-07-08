@@ -10,7 +10,6 @@ import '../../../core/utils/validators.dart';
 import '../widgets/auth_form_card.dart';
 import '../../../models/mess_model.dart';
 import '../../../models/member_model.dart';
-import '../../../models/user_model.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../services/mess_service.dart';
 import '../../../services/member_service.dart';
@@ -24,12 +23,12 @@ class CreateMessScreen extends ConsumerStatefulWidget {
 
 class _CreateMessScreenState extends ConsumerState<CreateMessScreen> {
   final _formKey = GlobalKey<FormState>();
-  
+
   final _nameController = TextEditingController();
   final _addressController = TextEditingController();
   final _phoneController = TextEditingController();
   final _upiController = TextEditingController();
-  
+
   final _fullPlanController = TextEditingController(text: '2800');
   final _halfPlanController = TextEditingController(text: '1600');
   final _morningRateController = TextEditingController(text: '50');
@@ -72,7 +71,10 @@ class _CreateMessScreenState extends ConsumerState<CreateMessScreen> {
     if (userProfile == null) {
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('User profile not loaded'), backgroundColor: Colors.red),
+        const SnackBar(
+          content: Text('User profile not loaded'),
+          backgroundColor: Colors.red,
+        ),
       );
       return;
     }
@@ -101,6 +103,7 @@ class _CreateMessScreenState extends ConsumerState<CreateMessScreen> {
       phone: userProfile.phone,
       email: userProfile.email,
       plan: 'full',
+      userId: userProfile.uid,
       joinDate: DateTime.now(),
       isActive: true,
       role: 'owner',
@@ -118,18 +121,22 @@ class _CreateMessScreenState extends ConsumerState<CreateMessScreen> {
       // 3. Update User Profile with Mess ID
       await ref.read(authServiceProvider).updateUserProfile(userProfile.uid, {
         'messId': newMessId,
+        'memberId': userProfile.uid,
       });
 
       // Refresh Provider
       ref.invalidate(userProfileProvider);
-      await ref.refresh(userProfileProvider.future);
+      await ref.read(userProfileProvider.future);
 
       if (!mounted) return;
       context.go('/owner/home');
     } catch (e) {
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error creating mess: $e'), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text('Error creating mess: $e'),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
@@ -156,20 +163,28 @@ class _CreateMessScreenState extends ConsumerState<CreateMessScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Mess Details', style: AppTextStyles.headingSmall(context, color: colors.yellowDark)),
+                    Text(
+                      'Mess Details',
+                      style: AppTextStyles.headingSmall(
+                        context,
+                        color: colors.yellowDark,
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     AppTextField(
                       label: 'Mess Name',
                       hintText: 'e.g., Shri Sai Bhavan',
                       controller: _nameController,
-                      validator: (val) => Validators.validateRequired(val, 'Mess Name'),
+                      validator: (val) =>
+                          Validators.validateRequired(val, 'Mess Name'),
                     ),
                     const SizedBox(height: 16),
                     AppTextField(
                       label: 'Address',
                       hintText: 'e.g., Lane 3, PG Hostel Area',
                       controller: _addressController,
-                      validator: (val) => Validators.validateRequired(val, 'Address'),
+                      validator: (val) =>
+                          Validators.validateRequired(val, 'Address'),
                     ),
                     const SizedBox(height: 16),
                     AppTextField(
@@ -194,7 +209,13 @@ class _CreateMessScreenState extends ConsumerState<CreateMessScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Pricing & Rules (₹)', style: AppTextStyles.headingSmall(context, color: colors.yellowDark)),
+                    Text(
+                      'Pricing & Rules (₹)',
+                      style: AppTextStyles.headingSmall(
+                        context,
+                        color: colors.yellowDark,
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     Row(
                       children: [
@@ -203,7 +224,10 @@ class _CreateMessScreenState extends ConsumerState<CreateMessScreen> {
                             label: 'Full Plan (Monthly)',
                             controller: _fullPlanController,
                             keyboardType: TextInputType.number,
-                            validator: (val) => Validators.validateRequired(val, 'Full Plan Rate'),
+                            validator: (val) => Validators.validateRequired(
+                              val,
+                              'Full Plan Rate',
+                            ),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -212,7 +236,10 @@ class _CreateMessScreenState extends ConsumerState<CreateMessScreen> {
                             label: 'Half Plan (Monthly)',
                             controller: _halfPlanController,
                             keyboardType: TextInputType.number,
-                            validator: (val) => Validators.validateRequired(val, 'Half Plan Rate'),
+                            validator: (val) => Validators.validateRequired(
+                              val,
+                              'Half Plan Rate',
+                            ),
                           ),
                         ),
                       ],
@@ -225,7 +252,10 @@ class _CreateMessScreenState extends ConsumerState<CreateMessScreen> {
                             label: 'Morning Meal Rate',
                             controller: _morningRateController,
                             keyboardType: TextInputType.number,
-                            validator: (val) => Validators.validateRequired(val, 'Morning Rate'),
+                            validator: (val) => Validators.validateRequired(
+                              val,
+                              'Morning Rate',
+                            ),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -234,7 +264,10 @@ class _CreateMessScreenState extends ConsumerState<CreateMessScreen> {
                             label: 'Evening Meal Rate',
                             controller: _eveningRateController,
                             keyboardType: TextInputType.number,
-                            validator: (val) => Validators.validateRequired(val, 'Evening Rate'),
+                            validator: (val) => Validators.validateRequired(
+                              val,
+                              'Evening Rate',
+                            ),
                           ),
                         ),
                       ],
@@ -247,7 +280,10 @@ class _CreateMessScreenState extends ConsumerState<CreateMessScreen> {
                             label: 'Maintenance Flat',
                             controller: _maintenanceController,
                             keyboardType: TextInputType.number,
-                            validator: (val) => Validators.validateRequired(val, 'Maintenance Charge'),
+                            validator: (val) => Validators.validateRequired(
+                              val,
+                              'Maintenance Charge',
+                            ),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -256,7 +292,10 @@ class _CreateMessScreenState extends ConsumerState<CreateMessScreen> {
                             label: 'Max Leaves / Month',
                             controller: _maxLeavesController,
                             keyboardType: TextInputType.number,
-                            validator: (val) => Validators.validateRequired(val, 'Max Leaves limit'),
+                            validator: (val) => Validators.validateRequired(
+                              val,
+                              'Max Leaves limit',
+                            ),
                           ),
                         ),
                       ],

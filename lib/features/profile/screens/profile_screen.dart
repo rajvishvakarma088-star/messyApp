@@ -25,21 +25,30 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   void _pickAvatar() async {
     try {
-      final pickedFile = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 70);
+      final pickedFile = await _picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 70,
+      );
       if (pickedFile != null) {
         setState(() {
           _imageFile = File(pickedFile.path);
         });
-        
+
         // In production: upload `_imageFile` to Firebase Storage
         // and update `avatarUrl` inside the member/user document.
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Avatar selected (Upload to Storage placeholder)'), backgroundColor: Colors.green),
+          const SnackBar(
+            content: Text('Avatar selected (Upload to Storage placeholder)'),
+            backgroundColor: Colors.green,
+          ),
         );
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error selecting image: $e'), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text('Error selecting image: $e'),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
@@ -48,7 +57,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     setState(() => _isLoading = true);
     try {
       await ref.read(authServiceProvider).signOut();
-      
+
       // Invalidate providers
       ref.invalidate(userProfileProvider);
       ref.invalidate(currentMemberProvider);
@@ -60,7 +69,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     } catch (e) {
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Sign out failed: $e'), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text('Sign out failed: $e'),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
@@ -71,10 +83,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Leave Mess?'),
-        content: const Text('Are you sure you want to leave this mess? Your attendance history will be archived.'),
+        content: const Text(
+          'Are you sure you want to leave this mess? Your attendance history will be archived.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Leave')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Leave'),
+          ),
         ],
       ),
     );
@@ -90,7 +110,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       });
 
       ref.invalidate(userProfileProvider);
-      await ref.refresh(userProfileProvider.future);
+      await ref.read(userProfileProvider.future);
 
       if (mounted) {
         context.go('/join-mess');
@@ -140,11 +160,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     child: CircleAvatar(
                       radius: 54,
                       backgroundColor: colors.yellowLight,
-                      backgroundImage: _imageFile != null ? FileImage(_imageFile!) : null,
+                      backgroundImage: _imageFile != null
+                          ? FileImage(_imageFile!)
+                          : null,
                       child: _imageFile == null
                           ? Text(
                               user.name.substring(0, 1).toUpperCase(),
-                              style: TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: colors.yellowDark),
+                              style: TextStyle(
+                                fontSize: 36,
+                                fontWeight: FontWeight.bold,
+                                color: colors.yellowDark,
+                              ),
                             )
                           : null,
                     ),
@@ -159,15 +185,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         shape: BoxShape.circle,
                         border: Border.all(color: colors.bg, width: 2),
                       ),
-                      child: const Icon(Icons.camera_alt, size: 14, color: Colors.white),
+                      child: const Icon(
+                        Icons.camera_alt,
+                        size: 14,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 16),
-            Text(user.name, style: AppTextStyles.headingMedium(context, color: colors.text)),
-            Text(user.phone, style: AppTextStyles.bodyMedium(context, color: colors.text2)),
+            Text(
+              user.name,
+              style: AppTextStyles.headingMedium(context, color: colors.text),
+            ),
+            Text(
+              user.phone,
+              style: AppTextStyles.bodyMedium(context, color: colors.text2),
+            ),
             const SizedBox(height: 24),
 
             // 2. Mess Info Card
@@ -184,12 +220,36 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Active Mess', style: AppTextStyles.caption(context, color: colors.text3).copyWith(fontWeight: FontWeight.bold)),
+                    Text(
+                      'Active Mess',
+                      style: AppTextStyles.caption(
+                        context,
+                        color: colors.text3,
+                      ).copyWith(fontWeight: FontWeight.bold),
+                    ),
                     const SizedBox(height: 8),
-                    Text(mess.name, style: AppTextStyles.bodyLarge(context, color: colors.text)),
-                    Text(mess.address, style: AppTextStyles.bodyMedium(context, color: colors.text2)),
+                    Text(
+                      mess.name,
+                      style: AppTextStyles.bodyLarge(
+                        context,
+                        color: colors.text,
+                      ),
+                    ),
+                    Text(
+                      mess.address,
+                      style: AppTextStyles.bodyMedium(
+                        context,
+                        color: colors.text2,
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text('Role: ${user.role.toUpperCase()}', style: AppTextStyles.caption(context, color: colors.yellowDark).copyWith(fontWeight: FontWeight.bold)),
+                    Text(
+                      'Role: ${user.role.toUpperCase()}',
+                      style: AppTextStyles.caption(
+                        context,
+                        color: colors.yellowDark,
+                      ).copyWith(fontWeight: FontWeight.bold),
+                    ),
                     if (user.role == 'owner') ...[
                       const SizedBox(height: 12),
                       const Divider(height: 1),
@@ -198,24 +258,42 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         children: [
                           Text(
                             'Join Code: ',
-                            style: AppTextStyles.bodyMedium(context, color: colors.text2),
+                            style: AppTextStyles.bodyMedium(
+                              context,
+                              color: colors.text2,
+                            ),
                           ),
                           SelectableText(
                             mess.joinCode,
-                            style: AppTextStyles.bodyLarge(context, color: colors.yellowDark).copyWith(
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.2,
-                            ),
+                            style:
+                                AppTextStyles.bodyLarge(
+                                  context,
+                                  color: colors.yellowDark,
+                                ).copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 1.2,
+                                ),
                           ),
                           const SizedBox(width: 8),
                           IconButton(
-                            icon: Icon(Icons.copy, size: 16, color: colors.yellowDark),
+                            icon: Icon(
+                              Icons.copy,
+                              size: 16,
+                              color: colors.yellowDark,
+                            ),
                             constraints: const BoxConstraints(),
                             padding: EdgeInsets.zero,
                             onPressed: () {
-                              Clipboard.setData(ClipboardData(text: mess.joinCode));
+                              Clipboard.setData(
+                                ClipboardData(text: mess.joinCode),
+                              );
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Join Code copied to clipboard!'), backgroundColor: Colors.green),
+                                const SnackBar(
+                                  content: Text(
+                                    'Join Code copied to clipboard!',
+                                  ),
+                                  backgroundColor: Colors.green,
+                                ),
                               );
                             },
                           ),
@@ -242,15 +320,30 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   // Edit Profile Option
                   ListTile(
                     leading: Icon(Icons.edit_outlined, color: colors.text2),
-                    title: Text('Edit Profile Details', style: AppTextStyles.bodyLarge(context, color: colors.text)),
+                    title: Text(
+                      'Edit Profile Details',
+                      style: AppTextStyles.bodyLarge(
+                        context,
+                        color: colors.text,
+                      ),
+                    ),
                     trailing: Icon(Icons.chevron_right, color: colors.text3),
                     onTap: () => context.push('/profile/edit'),
                   ),
                   const Divider(height: 1),
                   // Dark Mode Switch
                   SwitchListTile(
-                    secondary: Icon(Icons.dark_mode_outlined, color: colors.text2),
-                    title: Text('Dark Theme Mode', style: AppTextStyles.bodyLarge(context, color: colors.text)),
+                    secondary: Icon(
+                      Icons.dark_mode_outlined,
+                      color: colors.text2,
+                    ),
+                    title: Text(
+                      'Dark Theme Mode',
+                      style: AppTextStyles.bodyLarge(
+                        context,
+                        color: colors.text,
+                      ),
+                    ),
                     value: themeMode == ThemeMode.dark,
                     activeColor: colors.yellow,
                     onChanged: (val) {
@@ -268,9 +361,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 text: 'Leave Mess',
                 backgroundColor: colors.red,
                 isOutlined: true,
-                onPressed: _isLoading ? null : () => _leaveMess(mess.id, user.uid),
+                onPressed: _isLoading
+                    ? null
+                    : () => _leaveMess(mess.id, user.uid),
               ),
-            
+
             const SizedBox(height: 12),
             AppButton(
               text: 'Sign Out',

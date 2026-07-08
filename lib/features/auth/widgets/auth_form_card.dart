@@ -5,11 +5,7 @@ class AuthFormCard extends StatelessWidget {
   final Widget child;
   final double padding;
 
-  const AuthFormCard({
-    super.key,
-    required this.child,
-    this.padding = 24.0,
-  });
+  const AuthFormCard({super.key, required this.child, this.padding = 24.0});
 
   @override
   Widget build(BuildContext context) {

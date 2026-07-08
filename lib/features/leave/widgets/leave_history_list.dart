@@ -7,10 +7,7 @@ import '../../../core/utils/date_utils.dart';
 class LeaveHistoryList extends StatelessWidget {
   final List<LeaveModel> leaves;
 
-  const LeaveHistoryList({
-    super.key,
-    required this.leaves,
-  });
+  const LeaveHistoryList({super.key, required this.leaves});
 
   Widget _getStatusPill(BuildContext context, String status) {
     final colors = context.colors;
@@ -33,10 +30,10 @@ class LeaveHistoryList extends StatelessWidget {
       ),
       child: Text(
         status.toUpperCase(),
-        style: AppTextStyles.caption(context, color: text).copyWith(
-          fontWeight: FontWeight.bold,
-          fontSize: 9,
-        ),
+        style: AppTextStyles.caption(
+          context,
+          color: text,
+        ).copyWith(fontWeight: FontWeight.bold, fontSize: 9),
       ),
     );
   }
@@ -69,8 +66,12 @@ class LeaveHistoryList extends StatelessWidget {
       itemCount: leaves.length,
       itemBuilder: (context, index) {
         final leave = leaves[index];
-        final formattedFrom = AppDateUtils.formatDisplayDate(AppDateUtils.parseDbDate(leave.fromDate));
-        final formattedTo = AppDateUtils.formatDisplayDate(AppDateUtils.parseDbDate(leave.toDate));
+        final formattedFrom = AppDateUtils.formatDisplayDate(
+          AppDateUtils.parseDbDate(leave.fromDate),
+        );
+        final formattedTo = AppDateUtils.formatDisplayDate(
+          AppDateUtils.parseDbDate(leave.toDate),
+        );
 
         return Card(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -90,7 +91,10 @@ class LeaveHistoryList extends StatelessWidget {
                   children: [
                     Text(
                       '$formattedFrom  →  $formattedTo',
-                      style: AppTextStyles.bodyLarge(context, color: colors.text),
+                      style: AppTextStyles.bodyLarge(
+                        context,
+                        color: colors.text,
+                      ),
                     ),
                     _getStatusPill(context, leave.status),
                   ],
@@ -106,11 +110,17 @@ class LeaveHistoryList extends StatelessWidget {
                   children: [
                     Text(
                       'Meals: ${leave.leaveType.toUpperCase()}  ·  Duration: ${leave.daysCount} Days',
-                      style: AppTextStyles.caption(context, color: colors.text3),
+                      style: AppTextStyles.caption(
+                        context,
+                        color: colors.text3,
+                      ),
                     ),
                     Text(
                       'Applied: ${AppDateUtils.formatDisplayDate(leave.appliedAt)}',
-                      style: AppTextStyles.caption(context, color: colors.text3),
+                      style: AppTextStyles.caption(
+                        context,
+                        color: colors.text3,
+                      ),
                     ),
                   ],
                 ),

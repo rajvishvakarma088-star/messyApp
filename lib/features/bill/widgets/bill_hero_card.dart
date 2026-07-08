@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/app_text_styles.dart';
 import '../../../models/bill_model.dart';
 import '../../../core/utils/date_utils.dart';
 
 class BillHeroCard extends StatelessWidget {
   final BillModel bill;
 
-  const BillHeroCard({
-    super.key,
-    required this.bill,
-  });
+  const BillHeroCard({super.key, required this.bill});
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    
-    final totalMeals = bill.plan == 'half' ? 30 : 60; // Approximate month totals
+
+    final totalMeals = bill.plan == 'half'
+        ? 30
+        : 60; // Approximate month totals
     final attendedMeals = bill.morningMealsAttended + bill.eveningMealsAttended;
-    final progress = totalMeals > 0 ? (attendedMeals / totalMeals).clamp(0.0, 1.0) : 0.0;
+    final progress = totalMeals > 0
+        ? (attendedMeals / totalMeals).clamp(0.0, 1.0)
+        : 0.0;
 
     Color statusColor = colors.yellow;
     if (bill.status == 'paid') {
@@ -55,7 +55,10 @@ class BillHeroCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: statusColor,
                   borderRadius: BorderRadius.circular(8),
@@ -103,9 +106,21 @@ class BillHeroCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildStatPill(context, 'Plan Cost', '₹${bill.planCost.toStringAsFixed(0)}'),
-              _buildStatPill(context, 'Leave Savings', '₹${bill.leaveSavings.toStringAsFixed(0)}'),
-              _buildStatPill(context, 'Maintenance', '₹${bill.maintenanceCharge.toStringAsFixed(0)}'),
+              _buildStatPill(
+                context,
+                'Plan Cost',
+                '₹${bill.planCost.toStringAsFixed(0)}',
+              ),
+              _buildStatPill(
+                context,
+                'Leave Savings',
+                '₹${bill.leaveSavings.toStringAsFixed(0)}',
+              ),
+              _buildStatPill(
+                context,
+                'Maintenance',
+                '₹${bill.maintenanceCharge.toStringAsFixed(0)}',
+              ),
             ],
           ),
         ],

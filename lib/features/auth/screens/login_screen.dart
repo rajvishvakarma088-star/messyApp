@@ -59,7 +59,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         verificationFailed: (FirebaseAuthException e) {
           setState(() => _isLoading = false);
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(e.message ?? 'Verification failed'), backgroundColor: Colors.red),
+            SnackBar(
+              content: Text(e.message ?? 'Verification failed'),
+              backgroundColor: Colors.red,
+            ),
           );
         },
         codeSent: (String verificationId, int? resendToken) {
@@ -69,7 +72,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             _isLoading = false;
           });
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('OTP sent successfully!'), backgroundColor: Colors.green),
+            const SnackBar(
+              content: Text('OTP sent successfully!'),
+              backgroundColor: Colors.green,
+            ),
           );
         },
         codeAutoRetrievalTimeout: (String verificationId) {
@@ -94,7 +100,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
 
     try {
-      final creds = await ref.read(authServiceProvider).signInWithCredential(credential);
+      final creds = await ref
+          .read(authServiceProvider)
+          .signInWithCredential(credential);
       _handlePostAuth(creds.user);
     } catch (e) {
       setState(() => _isLoading = false);
@@ -109,7 +117,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final creds = await ref.read(authServiceProvider).signInWithEmail(
+      final creds = await ref
+          .read(authServiceProvider)
+          .signInWithEmail(
             _emailController.text.trim(),
             _passwordController.text.trim(),
           );
@@ -117,7 +127,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } catch (e) {
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Login failed: $e'), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text('Login failed: $e'),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
@@ -127,7 +140,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final creds = await ref.read(authServiceProvider).signUpWithEmail(
+      final creds = await ref
+          .read(authServiceProvider)
+          .signUpWithEmail(
             _emailController.text.trim(),
             _passwordController.text.trim(),
           );
@@ -135,7 +150,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } catch (e) {
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Sign up failed: $e'), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text('Sign up failed: $e'),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
@@ -148,7 +166,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     // Invalidate profile provider to fetch user details
     ref.invalidate(userProfileProvider);
     final userProfile = await ref.refresh(userProfileProvider.future);
-    
+
     if (!mounted) return;
 
     if (userProfile == null) {
@@ -158,7 +176,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (userProfile.messId.isEmpty) {
         context.go(userProfile.role == 'owner' ? '/create-mess' : '/join-mess');
       } else {
-        context.go(userProfile.role == 'owner' ? '/owner/home' : '/member/home');
+        context.go(
+          userProfile.role == 'owner' ? '/owner/home' : '/member/home',
+        );
       }
     }
   }
@@ -177,12 +197,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             children: [
               Text(
                 'GharKa',
-                style: AppTextStyles.headingLarge(context, color: colors.yellowDark).copyWith(fontSize: 36),
+                style: AppTextStyles.headingLarge(
+                  context,
+                  color: colors.yellowDark,
+                ).copyWith(fontSize: 36),
               ),
               const SizedBox(height: 4),
               Text(
                 'Ghar jaisa khana',
-                style: AppTextStyles.caption(context, color: colors.text3).copyWith(fontStyle: FontStyle.italic),
+                style: AppTextStyles.caption(
+                  context,
+                  color: colors.text3,
+                ).copyWith(fontStyle: FontStyle.italic),
               ),
               const SizedBox(height: 32),
               AuthFormCard(
@@ -192,9 +218,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     children: [
                       Text(
                         _isEmailMode
-                            ? (_isSignUpMode ? 'Sign Up with Email' : 'Sign In with Email')
+                            ? (_isSignUpMode
+                                  ? 'Sign Up with Email'
+                                  : 'Sign In with Email')
                             : 'Verify Mobile Number',
-                        style: AppTextStyles.headingMedium(context, color: colors.text),
+                        style: AppTextStyles.headingMedium(
+                          context,
+                          color: colors.text,
+                        ),
                       ),
                       const SizedBox(height: 24),
                       if (_isEmailMode) ...[
@@ -211,13 +242,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           hintText: '••••••',
                           controller: _passwordController,
                           obscureText: true,
-                          validator: (val) => Validators.validateRequired(val, 'Password'),
+                          validator: (val) =>
+                              Validators.validateRequired(val, 'Password'),
                         ),
                         const SizedBox(height: 24),
                         AppButton(
                           text: _isSignUpMode ? 'Sign Up' : 'Sign In',
                           isLoading: _isLoading,
-                          onPressed: _isSignUpMode ? _signUpWithEmail : _loginWithEmail,
+                          onPressed: _isSignUpMode
+                              ? _signUpWithEmail
+                              : _loginWithEmail,
                         ),
                         const SizedBox(height: 12),
                         TextButton(
@@ -242,7 +276,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             keyboardType: TextInputType.phone,
                             prefixIcon: const Padding(
                               padding: EdgeInsets.all(14.0),
-                              child: Text('+91 ', style: TextStyle(fontWeight: FontWeight.bold)),
+                              child: Text(
+                                '+91 ',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
                             ),
                             validator: Validators.validatePhone,
                           ),
@@ -285,8 +322,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           });
                         },
                         child: Text(
-                          _isEmailMode ? 'Use Phone Number instead' : 'Use Email / Password instead',
-                          style: TextStyle(color: colors.yellowDark, fontWeight: FontWeight.bold),
+                          _isEmailMode
+                              ? 'Use Phone Number instead'
+                              : 'Use Email / Password instead',
+                          style: TextStyle(
+                            color: colors.yellowDark,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
@@ -304,7 +346,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     },
                     child: Text(
                       "Create your mess →",
-                      style: TextStyle(color: colors.yellowDark, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: colors.yellowDark,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],

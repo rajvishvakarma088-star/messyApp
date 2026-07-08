@@ -8,11 +8,7 @@ class BillBreakdownList extends StatelessWidget {
   final BillModel bill;
   final MessModel mess;
 
-  const BillBreakdownList({
-    super.key,
-    required this.bill,
-    required this.mess,
-  });
+  const BillBreakdownList({super.key, required this.bill, required this.mess});
 
   Widget _buildRow(
     BuildContext context, {
@@ -25,7 +21,10 @@ class BillBreakdownList extends StatelessWidget {
     final colors = context.colors;
     final valueStyle = isTotal
         ? AppTextStyles.headingMedium(context, color: colors.blue)
-        : AppTextStyles.bodyLarge(context, color: isSavings ? colors.green : colors.text);
+        : AppTextStyles.bodyLarge(
+            context,
+            color: isSavings ? colors.green : colors.text,
+          );
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12.0),
@@ -52,10 +51,7 @@ class BillBreakdownList extends StatelessWidget {
               ],
             ),
           ),
-          Text(
-            isSavings ? '-$amount' : amount,
-            style: valueStyle,
-          ),
+          Text(isSavings ? '-$amount' : amount, style: valueStyle),
         ],
       ),
     );
@@ -78,14 +74,16 @@ class BillBreakdownList extends StatelessWidget {
           _buildRow(
             context,
             label: 'Morning Meals',
-            subtitle: '${bill.morningMealsAttended} meals × ₹${mess.morningMealRate.toStringAsFixed(0)}',
+            subtitle:
+                '${bill.morningMealsAttended} meals × ₹${mess.morningMealRate.toStringAsFixed(0)}',
             amount: '₹${bill.morningAmount.toStringAsFixed(2)}',
           ),
           const Divider(height: 1),
           _buildRow(
             context,
             label: 'Evening Meals',
-            subtitle: '${bill.eveningMealsAttended} meals × ₹${mess.eveningMealRate.toStringAsFixed(0)}',
+            subtitle:
+                '${bill.eveningMealsAttended} meals × ₹${mess.eveningMealRate.toStringAsFixed(0)}',
             amount: '₹${bill.eveningAmount.toStringAsFixed(2)}',
           ),
           const Divider(height: 1),

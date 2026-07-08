@@ -1,47 +1,52 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../providers/auth_provider.dart';
+import '../../../providers/notification_provider.dart';
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
+
+  IconData _iconForType(String type) {
+    switch (type) {
+      case 'bill':
+        return Icons.receipt_long;
+      case 'leave':
+        return Icons.event;
+      case 'renewal':
+        return Icons.autorenew;
+      case 'login':
+        return Icons.login;
+      default:
+        return Icons.notifications;
+    }
+  }
+
+  Color _colorForType(BuildContext context, String type) {
+    final colors = context.colors;
+    switch (type) {
+      case 'bill':
+        return colors.blue;
+      case 'leave':
+        return colors.orange;
+      case 'renewal':
+        return colors.red;
+      case 'login':
+        return colors.green;
+      default:
+        return colors.yellowDark;
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
     final user = ref.watch(userProfileProvider).value;
-
-    // We can list some typical notifications for PG mess context
-    final List<Map<String, String>> mockNotifications = [
-      {
-        'title': 'Daily Attendance Reminder 🌅',
-        'body': 'Please mark your attendance for today\'s meals before 9 AM.',
-        'time': '7:00 AM',
-        'type': 'reminder',
-      },
-      {
-        'title': 'New Bill Generated 🧾',
-        'body': 'Your billing ledger for May 2026 is ready. Click to pay.',
-        'time': 'Yesterday',
-        'type': 'bill',
-      },
-      if (user?.role == 'member')
-        {
-          'title': 'Leave Status Approved 🎉',
-          'body': 'Your leave request for 26 May - 28 May has been approved.',
-          'time': '2 days ago',
-          'type': 'leave',
-        }
-      else
-        {
-          'title': 'Pending Leave Requests 🏖️',
-          'body': 'You have pending leave requests from Anil Rao that need approval.',
-          'time': '2 days ago',
-          'type': 'leave',
-        },
-    ];
+    final notificationsAsync = ref.watch(myNotificationsProvider);
+    final unreadCount = ref.watch(unreadNotificationsCountProvider);
 
     return Scaffold(
       backgroundColor: colors.bg,
@@ -50,55 +55,84 @@ class NotificationsScreen extends ConsumerWidget {
         backgroundColor: colors.bg,
         foregroundColor: colors.text,
         elevation: 0,
-      ),
-      body: mockNotifications.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text('🔔', style: TextStyle(fontSize: 48)),
-                  const SizedBox(height: 12),
-                  Text('All caught up!', style: AppTextStyles.bodyMedium(context, color: colors.text3)),
-                ],
+        actions: [
+          if (user != null && unreadCount > 0)
+            TextButton(
+              onPressed: () {
+                ref.read(notificationServiceProvider).markAllRead(user.uid);
+              },
+              child: Text(
+                'Mark all',
+                style: AppTextStyles.caption(
+                  context,
+                  color: colors.yellowDark,
+                ).copyWith(fontWeight: FontWeight.bold),
               ),
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              itemCount: mockNotifications.length,
-              itemBuilder: (context, index) {
-                final notif = mockNotifications[index];
-                
-                IconData icon = Icons.notifications;
-                Color iconColor = colors.yellowDark;
+            ),
+        ],
+      ),
+      body: notificationsAsync.when(
+        data: (notifications) {
+          if (notifications.isEmpty) {
+            return Center(
+              child: Text(
+                'All caught up!',
+                style: AppTextStyles.bodyMedium(context, color: colors.text3),
+              ),
+            );
+          }
 
-                if (notif['type'] == 'bill') {
-                  icon = Icons.receipt_long;
-                  iconColor = colors.blue;
-                } else if (notif['type'] == 'leave') {
-                  icon = Icons.event;
-                  iconColor = colors.orange;
-                }
+          return ListView.builder(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            itemCount: notifications.length,
+            itemBuilder: (context, index) {
+              final notification = notifications[index];
+              final iconColor = _colorForType(context, notification.type);
+              final createdAt = DateFormat(
+                'd MMM, h:mm a',
+              ).format(notification.createdAt);
 
-                return Card(
-                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                  color: colors.card,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(color: colors.cardBorder),
+              return Card(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                color: notification.isRead ? colors.card : colors.card2,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  side: BorderSide(
+                    color: notification.isRead
+                        ? colors.cardBorder
+                        : iconColor.withOpacity(0.32),
                   ),
+                ),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () async {
+                    if (user != null && !notification.isRead) {
+                      await ref
+                          .read(notificationServiceProvider)
+                          .markRead(user.uid, notification.id);
+                    }
+                    if (context.mounted && notification.route != null) {
+                      context.push(notification.route!);
+                    }
+                  },
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(8),
+                          width: 38,
+                          height: 38,
                           decoration: BoxDecoration(
-                            color: iconColor.withOpacity(0.1),
-                            shape: BoxShape.circle,
+                            color: iconColor.withOpacity(0.10),
+                            borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Icon(icon, color: iconColor, size: 20),
+                          child: Icon(
+                            _iconForType(notification.type),
+                            color: iconColor,
+                            size: 20,
+                          ),
                         ),
                         const SizedBox(width: 14),
                         Expanded(
@@ -106,24 +140,34 @@ class NotificationsScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      notif['title']!,
-                                      style: AppTextStyles.bodyLarge(context, color: colors.text),
+                                      notification.title,
+                                      style: AppTextStyles.bodyLarge(
+                                        context,
+                                        color: colors.text,
+                                      ),
                                     ),
                                   ),
+                                  const SizedBox(width: 8),
                                   Text(
-                                    notif['time']!,
-                                    style: AppTextStyles.caption(context, color: colors.text3),
+                                    createdAt,
+                                    style: AppTextStyles.caption(
+                                      context,
+                                      color: colors.text3,
+                                    ),
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                notif['body']!,
-                                style: AppTextStyles.bodyMedium(context, color: colors.text2),
+                                notification.body,
+                                style: AppTextStyles.bodyMedium(
+                                  context,
+                                  color: colors.text2,
+                                ),
                               ),
                             ],
                           ),
@@ -131,9 +175,33 @@ class NotificationsScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                );
-              },
+                ),
+              );
+            },
+          );
+        },
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, _) {
+          final isPermissionError = error.toString().contains(
+            'permission-denied',
+          );
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                isPermissionError
+                    ? 'Notifications need updated Firestore rules. Core app actions will still work.'
+                    : 'Error loading notifications: $error',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodyMedium(
+                  context,
+                  color: colors.text2,
+                ),
+              ),
             ),
+          );
+        },
+      ),
     );
   }
 }

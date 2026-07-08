@@ -7,6 +7,7 @@ class MemberModel {
   final String email;
   final String plan; // 'full' or 'half'
   final String? avatarUrl;
+  final String? userId;
   final DateTime joinDate;
   final bool isActive;
   final String role; // 'member' or 'owner'
@@ -18,6 +19,7 @@ class MemberModel {
     required this.email,
     required this.plan,
     this.avatarUrl,
+    this.userId,
     required this.joinDate,
     required this.isActive,
     required this.role,
@@ -31,6 +33,7 @@ class MemberModel {
       email: json['email'] ?? '',
       plan: json['plan'] ?? 'full',
       avatarUrl: json['avatarUrl'],
+      userId: json['userId'],
       joinDate: (json['joinDate'] as Timestamp?)?.toDate() ?? DateTime.now(),
       isActive: json['isActive'] ?? true,
       role: json['role'] ?? 'member',
@@ -44,6 +47,7 @@ class MemberModel {
       'email': email,
       'plan': plan,
       'avatarUrl': avatarUrl,
+      'userId': userId,
       'joinDate': Timestamp.fromDate(joinDate),
       'isActive': isActive,
       'role': role,

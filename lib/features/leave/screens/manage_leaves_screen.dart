@@ -5,7 +5,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/leave_provider.dart';
-import '../../../services/leave_service.dart';
+import '../../../providers/notification_provider.dart';
 import '../../../models/leave_model.dart';
 import '../../../core/utils/date_utils.dart';
 
@@ -33,33 +33,70 @@ class ManageLeavesScreen extends ConsumerWidget {
       ),
       child: Text(
         status.toUpperCase(),
-        style: AppTextStyles.caption(context, color: text).copyWith(
-          fontWeight: FontWeight.bold,
-          fontSize: 10,
-        ),
+        style: AppTextStyles.caption(
+          context,
+          color: text,
+        ).copyWith(fontWeight: FontWeight.bold, fontSize: 10),
       ),
     );
   }
 
-  void _reviewLeave(BuildContext context, WidgetRef ref, LeaveModel leave, bool approve) async {
+  void _reviewLeave(
+    BuildContext context,
+    WidgetRef ref,
+    LeaveModel leave,
+    bool approve,
+  ) async {
     final userProfile = ref.read(userProfileProvider).value;
     if (userProfile == null || userProfile.messId.isEmpty) return;
 
     final leaveService = ref.read(leaveServiceProvider);
-    
+
     try {
       if (approve) {
-        await leaveService.approveLeave(userProfile.messId, leave.id, userProfile.uid);
+        await leaveService.approveLeave(
+          userProfile.messId,
+          leave.id,
+          userProfile.uid,
+        );
+        await ref
+            .read(notificationServiceProvider)
+            .notifyLeaveReviewed(
+              memberId: leave.memberId,
+              reviewerId: userProfile.uid,
+              messId: userProfile.messId,
+              leaveId: leave.id,
+              approved: true,
+            );
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Leave request approved!'), backgroundColor: Colors.green),
+            const SnackBar(
+              content: Text('Leave request approved!'),
+              backgroundColor: Colors.green,
+            ),
           );
         }
       } else {
-        await leaveService.rejectLeave(userProfile.messId, leave.id, userProfile.uid);
+        await leaveService.rejectLeave(
+          userProfile.messId,
+          leave.id,
+          userProfile.uid,
+        );
+        await ref
+            .read(notificationServiceProvider)
+            .notifyLeaveReviewed(
+              memberId: leave.memberId,
+              reviewerId: userProfile.uid,
+              messId: userProfile.messId,
+              leaveId: leave.id,
+              approved: false,
+            );
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Leave request rejected.'), backgroundColor: Colors.orange),
+            const SnackBar(
+              content: Text('Leave request rejected.'),
+              backgroundColor: Colors.orange,
+            ),
           );
         }
       }
@@ -70,7 +107,10 @@ class ManageLeavesScreen extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Operation failed: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('Operation failed: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }
@@ -108,38 +148,54 @@ class ManageLeavesScreen extends ConsumerWidget {
             pendingAsync.when(
               data: (pendingList) {
                 if (pendingList.isEmpty) {
-                  return const Center(child: Text('No pending leave requests. 🎉'));
+                  return const Center(
+                    child: Text('No pending leave requests. 🎉'),
+                  );
                 }
 
                 return ListView.builder(
                   itemCount: pendingList.length,
                   itemBuilder: (context, index) {
                     final leave = pendingList[index];
-                    return _buildLeaveCard(context, ref, leave, showActions: true);
+                    return _buildLeaveCard(
+                      context,
+                      ref,
+                      leave,
+                      showActions: true,
+                    );
                   },
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => Center(child: Text('Error loading pending leaves: $err')),
+              error: (err, _) =>
+                  Center(child: Text('Error loading pending leaves: $err')),
             ),
-            
+
             // 2nd Tab: All Requests
             allAsync.when(
               data: (allList) {
                 if (allList.isEmpty) {
-                  return const Center(child: Text('No leaves history recorded.'));
+                  return const Center(
+                    child: Text('No leaves history recorded.'),
+                  );
                 }
 
                 return ListView.builder(
                   itemCount: allList.length,
                   itemBuilder: (context, index) {
                     final leave = allList[index];
-                    return _buildLeaveCard(context, ref, leave, showActions: false);
+                    return _buildLeaveCard(
+                      context,
+                      ref,
+                      leave,
+                      showActions: false,
+                    );
                   },
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => Center(child: Text('Error loading leaves history: $err')),
+              error: (err, _) =>
+                  Center(child: Text('Error loading leaves history: $err')),
             ),
           ],
         ),
@@ -154,8 +210,12 @@ class ManageLeavesScreen extends ConsumerWidget {
     required bool showActions,
   }) {
     final colors = context.colors;
-    final formattedFrom = AppDateUtils.formatDisplayDate(AppDateUtils.parseDbDate(leave.fromDate));
-    final formattedTo = AppDateUtils.formatDisplayDate(AppDateUtils.parseDbDate(leave.toDate));
+    final formattedFrom = AppDateUtils.formatDisplayDate(
+      AppDateUtils.parseDbDate(leave.fromDate),
+    );
+    final formattedTo = AppDateUtils.formatDisplayDate(
+      AppDateUtils.parseDbDate(leave.toDate),
+    );
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -179,17 +239,29 @@ class ManageLeavesScreen extends ConsumerWidget {
                       backgroundColor: colors.yellowLight,
                       child: Text(
                         leave.memberName.substring(0, 1).toUpperCase(),
-                        style: TextStyle(color: colors.yellowDark, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: colors.yellowDark,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(leave.memberName, style: AppTextStyles.bodyLarge(context, color: colors.text)),
+                        Text(
+                          leave.memberName,
+                          style: AppTextStyles.bodyLarge(
+                            context,
+                            color: colors.text,
+                          ),
+                        ),
                         Text(
                           'Applied: ${AppDateUtils.formatDisplayDate(leave.appliedAt)}',
-                          style: AppTextStyles.caption(context, color: colors.text3),
+                          style: AppTextStyles.caption(
+                            context,
+                            color: colors.text3,
+                          ),
                         ),
                       ],
                     ),

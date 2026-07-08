@@ -15,7 +15,10 @@ class MenuRatingModel {
     required this.ratedAt,
   });
 
-  factory MenuRatingModel.fromJson(Map<String, dynamic> json, String documentId) {
+  factory MenuRatingModel.fromJson(
+    Map<String, dynamic> json,
+    String documentId,
+  ) {
     return MenuRatingModel(
       memberId: documentId,
       morningRating: json['morningRating'] as int?,

@@ -25,7 +25,7 @@ class AppButton extends StatelessWidget {
     this.textColor,
     this.icon,
     this.height = 52,
-    this.borderRadius = 16,
+    this.borderRadius = 12,
   });
 
   @override
@@ -50,7 +50,10 @@ class AppButton extends StatelessWidget {
               )
             : Text(
                 text,
-                style: AppTextStyles.button(context, color: textColor ?? colors.yellowDark),
+                style: AppTextStyles.button(
+                  context,
+                  color: textColor ?? colors.yellowDark,
+                ),
               ),
       );
     }
@@ -77,13 +80,13 @@ class AppButton extends StatelessWidget {
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  if (icon != null) ...[
-                    icon!,
-                    const SizedBox(width: 8),
-                  ],
+                  if (icon != null) ...[icon!, const SizedBox(width: 8)],
                   Text(
                     text,
-                    style: AppTextStyles.button(context, color: textColor ?? colors.yellowDark),
+                    style: AppTextStyles.button(
+                      context,
+                      color: textColor ?? colors.yellowDark,
+                    ),
                   ),
                 ],
               ),
@@ -91,7 +94,13 @@ class AppButton extends StatelessWidget {
     }
 
     final btnColor = backgroundColor ?? colors.yellow;
-    final txtColor = textColor ?? (theme.brightness == Brightness.dark ? colors.bg : Colors.white);
+    final txtColor =
+        textColor ??
+        (btnColor == colors.yellow
+            ? colors.text
+            : theme.brightness == Brightness.dark
+            ? colors.bg
+            : Colors.white);
 
     return ElevatedButton(
       onPressed: isLoading ? null : onPressed,
@@ -117,10 +126,7 @@ class AppButton extends StatelessWidget {
           : Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                if (icon != null) ...[
-                  icon!,
-                  const SizedBox(width: 8),
-                ],
+                if (icon != null) ...[icon!, const SizedBox(width: 8)],
                 Text(
                   text,
                   style: AppTextStyles.button(context, color: txtColor),

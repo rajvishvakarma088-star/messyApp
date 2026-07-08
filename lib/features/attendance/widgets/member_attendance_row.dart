@@ -58,9 +58,10 @@ class MemberAttendanceRow extends StatelessWidget {
         ),
         child: Text(
           '🏖️ Leave',
-          style: AppTextStyles.caption(context, color: colors.orange).copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: AppTextStyles.caption(
+            context,
+            color: colors.orange,
+          ).copyWith(fontWeight: FontWeight.bold),
         ),
       );
     }
@@ -73,9 +74,10 @@ class MemberAttendanceRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: AppTextStyles.caption(context, color: colors.text2).copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: AppTextStyles.caption(
+            context,
+            color: colors.text2,
+          ).copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(width: 8),
         // Ate Button
@@ -169,12 +171,18 @@ class MemberAttendanceRow extends StatelessWidget {
                   children: [
                     Text(
                       member.name,
-                      style: AppTextStyles.bodyLarge(context, color: colors.text),
+                      style: AppTextStyles.bodyLarge(
+                        context,
+                        color: colors.text,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '$planName Thali · ₹${planPrice.toStringAsFixed(0)}/mo',
-                      style: AppTextStyles.caption(context, color: colors.text3),
+                      style: AppTextStyles.caption(
+                        context,
+                        color: colors.text3,
+                      ),
                     ),
                   ],
                 ),

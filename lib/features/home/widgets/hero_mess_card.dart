@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/app_text_styles.dart';
 import '../../../models/mess_model.dart';
 import '../../../models/member_model.dart';
 
@@ -9,11 +8,7 @@ class HeroMessCard extends StatelessWidget {
   final MessModel mess;
   final MemberModel? member;
 
-  const HeroMessCard({
-    super.key,
-    required this.mess,
-    this.member,
-  });
+  const HeroMessCard({super.key, required this.mess, this.member});
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +18,9 @@ class HeroMessCard extends StatelessWidget {
     final daysLeft = lastDayOfMonth.difference(now).inDays + 1;
 
     final planName = member?.plan == 'half' ? 'Half Thali' : 'Full Thali';
-    final planPrice = member?.plan == 'half' ? mess.monthlyPlanHalf : mess.monthlyPlanFull;
+    final planPrice = member?.plan == 'half'
+        ? mess.monthlyPlanHalf
+        : mess.monthlyPlanFull;
 
     return Container(
       width: double.infinity,
@@ -54,7 +51,10 @@ class HeroMessCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.2),
                   borderRadius: BorderRadius.circular(12),
@@ -161,7 +161,10 @@ class HeroMessCard extends StatelessWidget {
                   // Copy join code
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(6),

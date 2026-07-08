@@ -1,34 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/stat_card.dart';
 import '../../../providers/auth_provider.dart';
-import '../../../providers/mess_provider.dart';
 import '../../../providers/member_provider.dart';
 import '../../../services/member_service.dart';
 import '../../../models/member_model.dart';
 import '../../../models/leave_model.dart';
-import '../../../core/utils/date_utils.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class MemberDetailScreen extends ConsumerStatefulWidget {
   final String memberId;
 
-  const MemberDetailScreen({
-    super.key,
-    required this.memberId,
-  });
+  const MemberDetailScreen({super.key, required this.memberId});
 
   @override
   ConsumerState<MemberDetailScreen> createState() => _MemberDetailScreenState();
-}
-
-class _KeepLeaves {
-  final List<LeaveModel> list;
-  _KeepLeaves(this.list);
 }
 
 class _MemberDetailScreenState extends ConsumerState<MemberDetailScreen> {
@@ -38,10 +27,17 @@ class _MemberDetailScreenState extends ConsumerState<MemberDetailScreen> {
     setState(() => _isLoading = true);
     final memberService = MemberService();
     try {
-      await memberService.setMemberActiveStatus(messId, member.id, !member.isActive);
+      await memberService.setMemberActiveStatus(
+        messId,
+        member.id,
+        !member.isActive,
+      );
       ref.invalidate(messMembersProvider);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Status updated successfully!'), backgroundColor: Colors.green),
+        SnackBar(
+          content: Text('Status updated successfully!'),
+          backgroundColor: Colors.green,
+        ),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -59,7 +55,10 @@ class _MemberDetailScreenState extends ConsumerState<MemberDetailScreen> {
       await memberService.updateMember(messId, member.id, {'plan': newPlan});
       ref.invalidate(messMembersProvider);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Plan updated successfully!'), backgroundColor: Colors.green),
+        const SnackBar(
+          content: Text('Plan updated successfully!'),
+          backgroundColor: Colors.green,
+        ),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -133,7 +132,11 @@ class _MemberDetailScreenState extends ConsumerState<MemberDetailScreen> {
                         backgroundColor: colors.yellowLight,
                         child: Text(
                           member.name.substring(0, 1).toUpperCase(),
-                          style: TextStyle(color: colors.yellowDark, fontWeight: FontWeight.bold, fontSize: 22),
+                          style: TextStyle(
+                            color: colors.yellowDark,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 22,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -141,11 +144,29 @@ class _MemberDetailScreenState extends ConsumerState<MemberDetailScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(member.name, style: AppTextStyles.headingMedium(context, color: colors.text)),
+                            Text(
+                              member.name,
+                              style: AppTextStyles.headingMedium(
+                                context,
+                                color: colors.text,
+                              ),
+                            ),
                             const SizedBox(height: 2),
-                            Text(member.phone, style: AppTextStyles.bodyMedium(context, color: colors.text2)),
+                            Text(
+                              member.phone,
+                              style: AppTextStyles.bodyMedium(
+                                context,
+                                color: colors.text2,
+                              ),
+                            ),
                             if (member.email.isNotEmpty)
-                              Text(member.email, style: AppTextStyles.caption(context, color: colors.text3)),
+                              Text(
+                                member.email,
+                                style: AppTextStyles.caption(
+                                  context,
+                                  color: colors.text3,
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -166,7 +187,13 @@ class _MemberDetailScreenState extends ConsumerState<MemberDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Plan details', style: AppTextStyles.headingSmall(context, color: colors.text)),
+                      Text(
+                        'Plan details',
+                        style: AppTextStyles.headingSmall(
+                          context,
+                          color: colors.text,
+                        ),
+                      ),
                       const SizedBox(height: 14),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -174,15 +201,34 @@ class _MemberDetailScreenState extends ConsumerState<MemberDetailScreen> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Active Status', style: AppTextStyles.caption(context, color: colors.text3)),
-                              Text(member.isActive ? 'Active' : 'Inactive', style: AppTextStyles.bodyLarge(context, color: colors.text)),
+                              Text(
+                                'Active Status',
+                                style: AppTextStyles.caption(
+                                  context,
+                                  color: colors.text3,
+                                ),
+                              ),
+                              Text(
+                                member.isActive ? 'Active' : 'Inactive',
+                                style: AppTextStyles.bodyLarge(
+                                  context,
+                                  color: colors.text,
+                                ),
+                              ),
                             ],
                           ),
-                          AppButton(
-                            text: member.isActive ? 'Deactivate' : 'Activate',
-                            backgroundColor: member.isActive ? colors.red : colors.green,
-                            height: 36,
-                            onPressed: _isLoading ? null : () => _toggleActiveStatus(member, messId),
+                          SizedBox(
+                            width: 132,
+                            child: AppButton(
+                              text: member.isActive ? 'Deactivate' : 'Activate',
+                              backgroundColor: member.isActive
+                                  ? colors.red
+                                  : colors.green,
+                              height: 36,
+                              onPressed: _isLoading
+                                  ? null
+                                  : () => _toggleActiveStatus(member, messId),
+                            ),
                           ),
                         ],
                       ),
@@ -193,25 +239,41 @@ class _MemberDetailScreenState extends ConsumerState<MemberDetailScreen> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Current Plan', style: AppTextStyles.caption(context, color: colors.text3)),
-                              Text(planLabel, style: AppTextStyles.bodyLarge(context, color: colors.text)),
+                              Text(
+                                'Current Plan',
+                                style: AppTextStyles.caption(
+                                  context,
+                                  color: colors.text3,
+                                ),
+                              ),
+                              Text(
+                                planLabel,
+                                style: AppTextStyles.bodyLarge(
+                                  context,
+                                  color: colors.text,
+                                ),
+                              ),
                             ],
                           ),
-                          Row(
-                            children: [
-                              if (member.plan == 'full')
-                                AppButton(
-                                  text: 'Switch to Half',
-                                  height: 36,
-                                  onPressed: _isLoading ? null : () => _changePlan(member, messId, 'half'),
-                                )
-                              else
-                                AppButton(
-                                  text: 'Switch to Full',
-                                  height: 36,
-                                  onPressed: _isLoading ? null : () => _changePlan(member, messId, 'full'),
-                                ),
-                            ],
+                          SizedBox(
+                            width: 152,
+                            child: member.plan == 'full'
+                                ? AppButton(
+                                    text: 'Switch to Half',
+                                    height: 36,
+                                    onPressed: _isLoading
+                                        ? null
+                                        : () =>
+                                              _changePlan(member, messId, 'half'),
+                                  )
+                                : AppButton(
+                                    text: 'Switch to Full',
+                                    height: 36,
+                                    onPressed: _isLoading
+                                        ? null
+                                        : () =>
+                                              _changePlan(member, messId, 'full'),
+                                  ),
                           ),
                         ],
                       ),
@@ -223,10 +285,13 @@ class _MemberDetailScreenState extends ConsumerState<MemberDetailScreen> {
                 // 3. Stats & History Overview (leaves history stream query)
                 Text(
                   'Leaves & History logs',
-                  style: AppTextStyles.headingSmall(context, color: colors.text),
+                  style: AppTextStyles.headingSmall(
+                    context,
+                    color: colors.text,
+                  ),
                 ),
                 const SizedBox(height: 12),
-                
+
                 // Stream leaves count dynamically
                 StreamBuilder<List<LeaveModel>>(
                   stream: FirebaseFirestore.instance
@@ -235,11 +300,21 @@ class _MemberDetailScreenState extends ConsumerState<MemberDetailScreen> {
                       .collection('leaves')
                       .where('memberId', isEqualTo: member.id)
                       .snapshots()
-                      .map((snap) => snap.docs.map((doc) => LeaveModel.fromJson(doc.data(), doc.id)).toList()),
+                      .map(
+                        (snap) => snap.docs
+                            .map(
+                              (doc) => LeaveModel.fromJson(doc.data(), doc.id),
+                            )
+                            .toList(),
+                      ),
                   builder: (context, snapshot) {
                     final leaves = snapshot.data ?? [];
-                    final approved = leaves.where((l) => l.status == 'approved').length;
-                    final pending = leaves.where((l) => l.status == 'pending').length;
+                    final approved = leaves
+                        .where((l) => l.status == 'approved')
+                        .length;
+                    final pending = leaves
+                        .where((l) => l.status == 'pending')
+                        .length;
 
                     return Row(
                       children: [

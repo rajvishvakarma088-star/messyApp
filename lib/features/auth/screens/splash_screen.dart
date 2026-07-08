@@ -13,7 +13,8 @@ class SplashScreen extends ConsumerStatefulWidget {
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerProviderStateMixin {
+class _SplashScreenState extends ConsumerState<SplashScreen>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _fadeAnimation;
 
@@ -38,7 +39,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
       context.go('/onboarding');
     } else {
       // This will cause GoRouter redirect logic to evaluate
-      context.go('/profile'); 
+      context.go('/profile');
       // Redirect logic will catch it and push to /member/home or /owner/home
     }
   }
@@ -70,10 +71,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
                   boxShadow: colors.shadow,
                 ),
                 child: Center(
-                  child: Text(
-                    '🍽️',
-                    style: const TextStyle(fontSize: 48),
-                  ),
+                  child: Text('🍽️', style: const TextStyle(fontSize: 48)),
                 ),
               ),
               const SizedBox(height: 24),

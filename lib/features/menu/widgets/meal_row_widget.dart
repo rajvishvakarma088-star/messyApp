@@ -36,13 +36,16 @@ class MealRowWidget extends StatelessWidget {
             children: [
               Text(
                 mealName,
-                style: AppTextStyles.caption(context, color: colors.text3).copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTextStyles.caption(
+                  context,
+                  color: colors.text3,
+                ).copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 2),
               Text(
-                itemsText.isNotEmpty ? itemsText : 'No menu items configured yet.',
+                itemsText.isNotEmpty
+                    ? itemsText
+                    : 'No menu items configured yet.',
                 style: AppTextStyles.bodyLarge(context, color: colors.text),
               ),
               if (showRating) ...[
@@ -51,7 +54,10 @@ class MealRowWidget extends StatelessWidget {
                   children: [
                     Text(
                       onRate != null ? 'Your Rate: ' : 'Rating: ',
-                      style: AppTextStyles.caption(context, color: colors.text3),
+                      style: AppTextStyles.caption(
+                        context,
+                        color: colors.text3,
+                      ),
                     ),
                     StarRatingWidget(
                       rating: rating,

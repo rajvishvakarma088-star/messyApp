@@ -25,7 +25,7 @@ class _AddMemberScreenState extends ConsumerState<AddMemberScreen> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
-  
+
   String _selectedPlan = 'full'; // 'full' or 'half'
   DateTime _joinDate = DateTime.now();
   bool _isLoading = false;
@@ -77,7 +77,10 @@ class _AddMemberScreenState extends ConsumerState<AddMemberScreen> {
     }
 
     // Generate random doc ID for this pending/invited resident
-    final newMemberId = FirebaseFirestore.instance.collection('messes').doc().id;
+    final newMemberId = FirebaseFirestore.instance
+        .collection('messes')
+        .doc()
+        .id;
 
     final newMember = MemberModel(
       id: newMemberId,
@@ -93,12 +96,15 @@ class _AddMemberScreenState extends ConsumerState<AddMemberScreen> {
     try {
       final memberService = MemberService();
       await memberService.addMember(userProfile.messId, newMember);
-      
+
       ref.invalidate(messMembersProvider);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Resident added successfully!'), backgroundColor: Colors.green),
+          const SnackBar(
+            content: Text('Resident added successfully!'),
+            backgroundColor: Colors.green,
+          ),
         );
         context.go('/owner/members');
       }
@@ -145,7 +151,8 @@ class _AddMemberScreenState extends ConsumerState<AddMemberScreen> {
                       label: 'Full Name',
                       hintText: 'e.g., Amit Patel',
                       controller: _nameController,
-                      validator: (val) => Validators.validateRequired(val, 'Name'),
+                      validator: (val) =>
+                          Validators.validateRequired(val, 'Name'),
                     ),
                     const SizedBox(height: 16),
                     AppTextField(
@@ -166,9 +173,10 @@ class _AddMemberScreenState extends ConsumerState<AddMemberScreen> {
                     const SizedBox(height: 20),
                     Text(
                       'Choose Plan Plan',
-                      style: AppTextStyles.caption(context, color: colors.text2).copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: AppTextStyles.caption(
+                        context,
+                        color: colors.text2,
+                      ).copyWith(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -193,15 +201,28 @@ class _AddMemberScreenState extends ConsumerState<AddMemberScreen> {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Joining Date', style: AppTextStyles.caption(context, color: colors.text3)),
+                                Text(
+                                  'Joining Date',
+                                  style: AppTextStyles.caption(
+                                    context,
+                                    color: colors.text3,
+                                  ),
+                                ),
                                 const SizedBox(height: 2),
                                 Text(
                                   DateFormat('dd MMM yyyy').format(_joinDate),
-                                  style: AppTextStyles.bodyLarge(context, color: colors.text),
+                                  style: AppTextStyles.bodyLarge(
+                                    context,
+                                    color: colors.text,
+                                  ),
                                 ),
                               ],
                             ),
-                            Icon(Icons.calendar_today_outlined, size: 20, color: colors.yellowDark),
+                            Icon(
+                              Icons.calendar_today_outlined,
+                              size: 20,
+                              color: colors.yellowDark,
+                            ),
                           ],
                         ),
                       ),
@@ -242,10 +263,10 @@ class _AddMemberScreenState extends ConsumerState<AddMemberScreen> {
           ),
           child: Text(
             label,
-            style: AppTextStyles.caption(context, color: isSelected ? colors.yellowDark : colors.text2).copyWith(
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-            ),
+            style: AppTextStyles.caption(
+              context,
+              color: isSelected ? colors.yellowDark : colors.text2,
+            ).copyWith(fontWeight: FontWeight.bold, fontSize: 12),
           ),
         ),
       ),

@@ -10,27 +10,49 @@ class PayActionRow extends StatelessWidget {
   final BillModel bill;
   final MessModel mess;
 
-  const PayActionRow({
-    super.key,
-    required this.bill,
-    required this.mess,
-  });
+  const PayActionRow({super.key, required this.bill, required this.mess});
 
   void _payViaUpi(BuildContext context) async {
-    final colors = context.colors;
-    
-    // Construct standard UPI deep-link URL scheme
-    final upiUrl = 'upi://pay?pa=${mess.upiId}&pn=${Uri.encodeComponent(mess.name)}&am=${bill.totalAmount.toStringAsFixed(2)}&tn=${Uri.encodeComponent("GharKa Mess ${bill.month}")}&cu=INR';
-    final uri = Uri.parse(upiUrl);
+    if (mess.upiId.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('UPI ID is not configured for this mess.'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    final uri = Uri(
+      scheme: 'upi',
+      host: 'pay',
+      queryParameters: {
+        'pa': mess.upiId.trim(),
+        'pn': mess.name,
+        'am': bill.totalAmount.toStringAsFixed(2),
+        'tn': 'GharKa Mess ${bill.month}',
+        'cu': 'INR',
+      },
+    );
 
     try {
       if (await canLaunchUrl(uri)) {
-        await launchUrl(uri);
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Payment app opened. Owner will confirm receipt.'),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
       } else {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Could not open UPI apps. Make sure BHIM, GPay, or PhonePe is installed.'),
+              content: Text(
+                'Could not open UPI apps. Make sure BHIM, GPay, or PhonePe is installed.',
+              ),
               backgroundColor: Colors.orange,
             ),
           );
@@ -39,7 +61,10 @@ class PayActionRow extends StatelessWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error launching payment: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('Error launching payment: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }
@@ -49,7 +74,8 @@ class PayActionRow extends StatelessWidget {
     final morningRate = mess.morningMealRate.toStringAsFixed(0);
     final eveningRate = mess.eveningMealRate.toStringAsFixed(0);
 
-    final text = "*GharKa Bill — ${bill.month}*\n\n"
+    final text =
+        "*GharKa Bill — ${bill.month}*\n\n"
         "*${bill.memberName}*\n"
         "${mess.name}\n\n"
         "Morning Meals: ${bill.morningMealsAttended} × ₹$morningRate = ₹${bill.morningAmount.toStringAsFixed(0)}\n"
@@ -77,7 +103,9 @@ class PayActionRow extends StatelessWidget {
                 child: AppButton(
                   text: 'Pay via UPI',
                   icon: const Icon(Icons.payment, size: 18),
-                  onPressed: bill.totalAmount > 0 && bill.status != 'paid' ? () => _payViaUpi(context) : null,
+                  onPressed: bill.totalAmount > 0 && bill.status != 'paid'
+                      ? () => _payViaUpi(context)
+                      : null,
                 ),
               ),
               const SizedBox(width: 12),
@@ -112,7 +140,11 @@ class PayActionRow extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'Cash payment bhi allowed — mess owner ko batao',
-                    style: TextStyle(fontSize: 11, color: colors.text2, fontStyle: FontStyle.italic),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: colors.text2,
+                      fontStyle: FontStyle.italic,
+                    ),
                   ),
                 ),
               ],

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/utils/validators.dart';
@@ -55,11 +53,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       });
 
       ref.invalidate(userProfileProvider);
-      await ref.refresh(userProfileProvider.future);
+      await ref.read(userProfileProvider.future);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Profile updated successfully!'), backgroundColor: Colors.green),
+          const SnackBar(
+            content: Text('Profile updated successfully!'),
+            backgroundColor: Colors.green,
+          ),
         );
         Navigator.pop(context);
       }
@@ -105,7 +106,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       label: 'Full Name',
                       hintText: 'John Doe',
                       controller: _nameController,
-                      validator: (val) => Validators.validateRequired(val, 'Name'),
+                      validator: (val) =>
+                          Validators.validateRequired(val, 'Name'),
                     ),
                     const SizedBox(height: 16),
                     AppTextField(

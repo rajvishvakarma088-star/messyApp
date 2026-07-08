@@ -38,27 +38,25 @@ class StatCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: AppTextStyles.caption(context, color: subtitleColor ?? colors.text2).copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: AppTextStyles.caption(
+                    context,
+                    color: subtitleColor ?? colors.text2,
+                  ).copyWith(fontWeight: FontWeight.bold),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               if (icon != null)
-                Icon(
-                  icon,
-                  size: 16,
-                  color: subtitleColor ?? colors.text3,
-                ),
+                Icon(icon, size: 16, color: subtitleColor ?? colors.text3),
             ],
           ),
           const SizedBox(height: 12),
           Text(
             value,
-            style: AppTextStyles.headingMedium(context, color: textColor ?? colors.text).copyWith(
-              fontSize: 20,
-            ),
+            style: AppTextStyles.headingMedium(
+              context,
+              color: textColor ?? colors.text,
+            ).copyWith(fontSize: 20),
           ),
         ],
       ),
@@ -76,8 +74,10 @@ class StatCard extends StatelessWidget {
                   end: Alignment.bottomRight,
                 )
               : null,
-          borderRadius: BorderRadius.circular(16),
-          border: gradientColors == null ? Border.all(color: colors.cardBorder) : null,
+          borderRadius: BorderRadius.circular(8),
+          border: gradientColors == null
+              ? Border.all(color: colors.cardBorder)
+              : null,
           boxShadow: colors.shadowSm,
         ),
         child: cardChild,

@@ -24,7 +24,9 @@ class StarRatingWidget extends StatelessWidget {
         final isFilled = starValue <= rating;
 
         return GestureDetector(
-          onTap: onRatingSelected != null ? () => onRatingSelected!(starValue) : null,
+          onTap: onRatingSelected != null
+              ? () => onRatingSelected!(starValue)
+              : null,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2.0),
             child: Icon(

@@ -9,11 +9,7 @@ class MemberListTile extends StatelessWidget {
   final MemberModel member;
   final VoidCallback onTap;
 
-  const MemberListTile({
-    super.key,
-    required this.member,
-    required this.onTap,
-  });
+  const MemberListTile({super.key, required this.member, required this.onTap});
 
   LinearGradient _getAvatarGradient(String name) {
     final code = name.hashCode.abs() % AppConstants.avatarGradients.length;
@@ -60,7 +56,11 @@ class MemberListTile extends StatelessWidget {
           alignment: Alignment.center,
           child: Text(
             _getInitials(member.name),
-            style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16),
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+              fontSize: 16,
+            ),
           ),
         ),
         title: Row(
@@ -74,15 +74,19 @@ class MemberListTile extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: member.plan == 'half' ? colors.yellowLight : colors.orangeLight,
+                color: member.plan == 'half'
+                    ? colors.yellowLight
+                    : colors.orangeLight,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 planName,
-                style: AppTextStyles.caption(context, color: member.plan == 'half' ? colors.yellowDark : colors.orange).copyWith(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 9,
-                ),
+                style: AppTextStyles.caption(
+                  context,
+                  color: member.plan == 'half'
+                      ? colors.yellowDark
+                      : colors.orange,
+                ).copyWith(fontWeight: FontWeight.bold, fontSize: 9),
               ),
             ),
           ],
@@ -91,7 +95,10 @@ class MemberListTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 4),
-            Text(member.phone, style: AppTextStyles.bodyMedium(context, color: colors.text2)),
+            Text(
+              member.phone,
+              style: AppTextStyles.bodyMedium(context, color: colors.text2),
+            ),
             const SizedBox(height: 2),
             Text(
               'Joined: ${AppDateUtils.formatDisplayDate(member.joinDate)}',

@@ -78,7 +78,8 @@ class MealCalendarTile extends StatelessWidget {
           color: cellColor,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: date.day == DateTime.now().day &&
+            color:
+                date.day == DateTime.now().day &&
                     date.month == DateTime.now().month &&
                     date.year == DateTime.now().year
                 ? colors.yellowDark
@@ -89,9 +90,10 @@ class MealCalendarTile extends StatelessWidget {
         alignment: Alignment.center,
         child: Text(
           '${date.day}',
-          style: AppTextStyles.bodyLarge(context, color: textColor).copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: AppTextStyles.bodyLarge(
+            context,
+            color: textColor,
+          ).copyWith(fontWeight: FontWeight.bold),
         ),
       ),
     );

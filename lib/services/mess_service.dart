@@ -8,7 +8,7 @@ class MessService {
     final joinCode = mess.id.substring(0, 6).toUpperCase();
     final data = mess.toJson();
     data['joinCode'] = joinCode;
-    
+
     await _db.collection('messes').doc(mess.id).set(data);
   }
 
@@ -31,7 +31,7 @@ class MessService {
           .where('joinCode', isEqualTo: joinCode.toUpperCase())
           .limit(1)
           .get();
-      
+
       if (query.docs.isNotEmpty) {
         final doc = query.docs.first;
         return MessModel.fromJson(doc.data(), doc.id);

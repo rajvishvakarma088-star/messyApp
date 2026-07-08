@@ -6,14 +6,23 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/validators.dart';
+import '../../../models/leave_model.dart';
 
 class LeaveRequestForm extends StatefulWidget {
   final int remainingLeaves;
-  final Function(DateTime from, DateTime to, String type, String reason) onSubmit;
+  final List<LeaveModel> existingLeaves;
+  final Future<void> Function(
+    DateTime from,
+    DateTime to,
+    String type,
+    String reason,
+  )
+  onSubmit;
 
   const LeaveRequestForm({
     super.key,
     required this.remainingLeaves,
+    required this.existingLeaves,
     required this.onSubmit,
   });
 
@@ -24,7 +33,7 @@ class LeaveRequestForm extends StatefulWidget {
 class _LeaveRequestFormState extends State<LeaveRequestForm> {
   final _formKey = GlobalKey<FormState>();
   final _reasonController = TextEditingController();
-  
+
   DateTime _fromDate = DateTime.now();
   DateTime _toDate = DateTime.now();
   String _leaveType = 'both'; // "both" | "morning" | "evening"
@@ -37,6 +46,55 @@ class _LeaveRequestFormState extends State<LeaveRequestForm> {
   }
 
   int get _daysCount => _toDate.difference(_fromDate).inDays + 1;
+
+  bool _rangesOverlap(
+    DateTime firstStart,
+    DateTime firstEnd,
+    DateTime secondStart,
+    DateTime secondEnd,
+  ) {
+    return !firstEnd.isBefore(secondStart) && !secondEnd.isBefore(firstStart);
+  }
+
+  bool _leaveTypesOverlap(String first, String second) {
+    return first == 'both' || second == 'both' || first == second;
+  }
+
+  String _formatLeaveType(String leaveType) {
+    switch (leaveType) {
+      case 'morning':
+        return 'morning meal';
+      case 'evening':
+        return 'evening meal';
+      default:
+        return 'both meals';
+    }
+  }
+
+  String? get _overlapMessage {
+    final from = DateTime(_fromDate.year, _fromDate.month, _fromDate.day);
+    final to = DateTime(_toDate.year, _toDate.month, _toDate.day);
+
+    for (final leave in widget.existingLeaves) {
+      final leaveFrom = AppDateUtils.parseDbDate(leave.fromDate);
+      final leaveTo = AppDateUtils.parseDbDate(leave.toDate);
+      final overlapsDates = _rangesOverlap(from, to, leaveFrom, leaveTo);
+
+      if (!overlapsDates || !_leaveTypesOverlap(_leaveType, leave.leaveType)) {
+        continue;
+      }
+
+      final formattedFrom = AppDateUtils.formatDisplayDate(leaveFrom);
+      final formattedTo = AppDateUtils.formatDisplayDate(leaveTo);
+      final period = leave.fromDate == leave.toDate
+          ? 'on $formattedFrom'
+          : 'from $formattedFrom to $formattedTo';
+
+      return 'Already have ${leave.status} leave $period for ${_formatLeaveType(leave.leaveType)}.';
+    }
+
+    return null;
+  }
 
   void _selectDate(BuildContext context, bool isFrom) async {
     final colors = context.colors;
@@ -80,31 +138,50 @@ class _LeaveRequestFormState extends State<LeaveRequestForm> {
     }
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    
+
     if (widget.remainingLeaves <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No remaining leaves left for this month.'), backgroundColor: Colors.orange),
+        const SnackBar(
+          content: Text('No remaining leaves left for this month.'),
+          backgroundColor: Colors.orange,
+        ),
       );
       return;
     }
 
     if (_daysCount > widget.remainingLeaves) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Leave days ($_daysCount) exceed remaining balance (${widget.remainingLeaves}).'), backgroundColor: Colors.orange),
+        SnackBar(
+          content: Text(
+            'Leave days ($_daysCount) exceed remaining balance (${widget.remainingLeaves}).',
+          ),
+          backgroundColor: Colors.orange,
+        ),
       );
       return;
     }
 
     setState(() => _isLoading = true);
-    widget.onSubmit(_fromDate, _toDate, _leaveType, _reasonController.text.trim());
-    setState(() => _isLoading = false);
+    try {
+      await widget.onSubmit(
+        _fromDate,
+        _toDate,
+        _leaveType,
+        _reasonController.text.trim(),
+      );
+      if (mounted) _reasonController.clear();
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final overlapMessage = _overlapMessage;
+    final dayLabel = '$_daysCount Day${_daysCount == 1 ? '' : 's'}';
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -130,7 +207,10 @@ class _LeaveRequestFormState extends State<LeaveRequestForm> {
                   child: GestureDetector(
                     onTap: () => _selectDate(context, true),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
                         border: Border.all(color: colors.cardBorder),
                         borderRadius: BorderRadius.circular(12),
@@ -138,11 +218,20 @@ class _LeaveRequestFormState extends State<LeaveRequestForm> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('From Date', style: AppTextStyles.caption(context, color: colors.text3)),
+                          Text(
+                            'From Date',
+                            style: AppTextStyles.caption(
+                              context,
+                              color: colors.text3,
+                            ),
+                          ),
                           const SizedBox(height: 4),
                           Text(
                             DateFormat('dd MMM yyyy').format(_fromDate),
-                            style: AppTextStyles.bodyLarge(context, color: colors.text),
+                            style: AppTextStyles.bodyLarge(
+                              context,
+                              color: colors.text,
+                            ),
                           ),
                         ],
                       ),
@@ -154,7 +243,10 @@ class _LeaveRequestFormState extends State<LeaveRequestForm> {
                   child: GestureDetector(
                     onTap: () => _selectDate(context, false),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
                         border: Border.all(color: colors.cardBorder),
                         borderRadius: BorderRadius.circular(12),
@@ -162,11 +254,20 @@ class _LeaveRequestFormState extends State<LeaveRequestForm> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('To Date', style: AppTextStyles.caption(context, color: colors.text3)),
+                          Text(
+                            'To Date',
+                            style: AppTextStyles.caption(
+                              context,
+                              color: colors.text3,
+                            ),
+                          ),
                           const SizedBox(height: 4),
                           Text(
                             DateFormat('dd MMM yyyy').format(_toDate),
-                            style: AppTextStyles.bodyLarge(context, color: colors.text),
+                            style: AppTextStyles.bodyLarge(
+                              context,
+                              color: colors.text,
+                            ),
                           ),
                         ],
                       ),
@@ -177,17 +278,38 @@ class _LeaveRequestFormState extends State<LeaveRequestForm> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Duration: $_daysCount Day${_daysCount > 1 ? 's' : ''}',
-              style: AppTextStyles.caption(context, color: colors.yellowDark).copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              'Duration: $dayLabel',
+              style: AppTextStyles.caption(
+                context,
+                color: colors.yellowDark,
+              ).copyWith(fontWeight: FontWeight.bold),
             ),
+            if (overlapMessage != null) ...[
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: colors.redLight,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: colors.red.withValues(alpha: 0.2)),
+                ),
+                child: Text(
+                  overlapMessage,
+                  style: AppTextStyles.caption(
+                    context,
+                    color: colors.red,
+                  ).copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             Text(
               'Meal Type to Skip',
-              style: AppTextStyles.caption(context, color: colors.text2).copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: AppTextStyles.caption(
+                context,
+                color: colors.text2,
+              ).copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Row(
@@ -208,9 +330,9 @@ class _LeaveRequestFormState extends State<LeaveRequestForm> {
             ),
             const SizedBox(height: 24),
             AppButton(
-              text: 'Apply Leave — $_daysCount Days',
+              text: 'Apply Leave - $dayLabel',
               isLoading: _isLoading,
-              onPressed: _submit,
+              onPressed: overlapMessage != null ? null : _submit,
             ),
           ],
         ),
@@ -238,9 +360,10 @@ class _LeaveRequestFormState extends State<LeaveRequestForm> {
           ),
           child: Text(
             label,
-            style: AppTextStyles.caption(context, color: isSelected ? colors.yellowDark : colors.text2).copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.caption(
+              context,
+              color: isSelected ? colors.yellowDark : colors.text2,
+            ).copyWith(fontWeight: FontWeight.bold),
           ),
         ),
       ),

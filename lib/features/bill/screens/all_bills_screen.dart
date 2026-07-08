@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -9,7 +8,7 @@ import '../../../providers/auth_provider.dart';
 import '../../../providers/mess_provider.dart';
 import '../../../providers/member_provider.dart';
 import '../../../providers/bill_provider.dart';
-import '../../../services/bill_service.dart';
+import '../../../providers/notification_provider.dart';
 import '../../../models/bill_model.dart';
 import '../widgets/bill_breakdown_list.dart';
 
@@ -46,23 +45,49 @@ class _AllBillsScreenState extends ConsumerState<AllBillsScreen> {
 
     try {
       final billService = ref.read(billServiceProvider);
-      final activeResidents = members.where((m) => m.isActive && m.role == 'member').toList();
+      final activeResidents = members
+          .where((m) => m.isActive && m.role == 'member')
+          .toList();
 
       for (var resident in activeResidents) {
-        await billService.generateBill(userProfile.messId, resident.id, selectedMonth);
+        final bill = await billService.generateBill(
+          userProfile.messId,
+          resident.id,
+          selectedMonth,
+        );
+
+        if (bill != null) {
+          await ref
+              .read(notificationServiceProvider)
+              .notifyBillGenerated(
+                memberId: bill.memberId,
+                ownerId: userProfile.uid,
+                messId: userProfile.messId,
+                month: selectedMonth,
+                amount: bill.totalAmount,
+              );
+        }
       }
 
       ref.invalidate(allBillsForMonthProvider);
-      
+
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Bills generated for ${activeResidents.length} members!'), backgroundColor: Colors.green),
+          SnackBar(
+            content: Text(
+              'Bills generated for ${activeResidents.length} members!',
+            ),
+            backgroundColor: Colors.green,
+          ),
         );
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Generation failed: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('Generation failed: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     } finally {
@@ -137,7 +162,10 @@ class _AllBillsScreenState extends ConsumerState<AllBillsScreen> {
                   alignment: Alignment.center,
                   child: Text(
                     'Bill Paid via ${bill.paymentMethod?.toUpperCase()} ✔',
-                    style: TextStyle(color: colors.greenDark, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: colors.greenDark,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
             ],
@@ -153,14 +181,33 @@ class _AllBillsScreenState extends ConsumerState<AllBillsScreen> {
 
     try {
       final billService = ref.read(billServiceProvider);
-      await billService.markBillPaid(userProfile.messId, bill.memberId, bill.month, method);
-      
+      await billService.markBillPaid(
+        userProfile.messId,
+        bill.memberId,
+        bill.month,
+        method,
+      );
+
+      await ref
+          .read(notificationServiceProvider)
+          .notifyPaymentConfirmed(
+            memberId: bill.memberId,
+            ownerId: userProfile.uid,
+            messId: userProfile.messId,
+            month: bill.month,
+            method: method,
+            amount: bill.totalAmount,
+          );
+
       ref.invalidate(allBillsForMonthProvider);
 
       if (mounted) {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Bill marked as paid!'), backgroundColor: Colors.green),
+          SnackBar(
+            content: Text('Bill marked as paid!'),
+            backgroundColor: Colors.green,
+          ),
         );
       }
     } catch (e) {
@@ -216,10 +263,13 @@ class _AllBillsScreenState extends ConsumerState<AllBillsScreen> {
                       boxShadow: colors.shadowSm,
                     ),
                     child: Text(
-                      DateFormat('MMM yyyy').format(DateFormat('yyyy-MM').parse(month)),
-                      style: AppTextStyles.caption(context, color: isSelected ? colors.bg : colors.text2).copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      DateFormat(
+                        'MMM yyyy',
+                      ).format(DateFormat('yyyy-MM').parse(month)),
+                      style: AppTextStyles.caption(
+                        context,
+                        color: isSelected ? colors.bg : colors.text2,
+                      ).copyWith(fontWeight: FontWeight.bold),
                     ),
                   ),
                 );
@@ -228,7 +278,10 @@ class _AllBillsScreenState extends ConsumerState<AllBillsScreen> {
           ),
 
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 8.0,
+            ),
             child: AppButton(
               text: 'Generate Bills for $selectedMonth',
               isLoading: _isGenerating,
@@ -241,7 +294,11 @@ class _AllBillsScreenState extends ConsumerState<AllBillsScreen> {
             child: billsAsync.when(
               data: (billsList) {
                 if (billsList.isEmpty) {
-                  return const Center(child: Text('No bills generated yet for this month. Click Generate above.'));
+                  return const Center(
+                    child: Text(
+                      'No bills generated yet for this month. Click Generate above.',
+                    ),
+                  );
                 }
 
                 return ListView.builder(
@@ -252,7 +309,10 @@ class _AllBillsScreenState extends ConsumerState<AllBillsScreen> {
                     final badgeColor = isPaid ? colors.green : colors.red;
 
                     return Card(
-                      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 6,
+                      ),
                       color: colors.card,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
@@ -265,22 +325,37 @@ class _AllBillsScreenState extends ConsumerState<AllBillsScreen> {
                           backgroundColor: colors.yellowLight,
                           child: Text(
                             bill.memberName.substring(0, 1).toUpperCase(),
-                            style: TextStyle(color: colors.yellowDark, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              color: colors.yellowDark,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
-                        title: Text(bill.memberName, style: AppTextStyles.bodyLarge(context, color: colors.text)),
-                        subtitle: Text('Plan: ${bill.plan.toUpperCase()}  ·  Total: ₹${bill.totalAmount.toStringAsFixed(0)}'),
+                        title: Text(
+                          bill.memberName,
+                          style: AppTextStyles.bodyLarge(
+                            context,
+                            color: colors.text,
+                          ),
+                        ),
+                        subtitle: Text(
+                          'Plan: ${bill.plan.toUpperCase()}  ·  Total: ₹${bill.totalAmount.toStringAsFixed(0)}',
+                        ),
                         trailing: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: badgeColor.withOpacity(0.12),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
                             bill.status.toUpperCase(),
-                            style: AppTextStyles.caption(context, color: badgeColor).copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: AppTextStyles.caption(
+                              context,
+                              color: badgeColor,
+                            ).copyWith(fontWeight: FontWeight.bold),
                           ),
                         ),
                       ),
@@ -289,7 +364,8 @@ class _AllBillsScreenState extends ConsumerState<AllBillsScreen> {
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => Center(child: Text('Error loading bills: $err')),
+              error: (err, _) =>
+                  Center(child: Text('Error loading bills: $err')),
             ),
           ),
         ],

@@ -9,7 +9,6 @@ import '../../../core/utils/date_utils.dart';
 import '../../../models/menu_model.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/menu_provider.dart';
-import '../../../services/menu_service.dart';
 
 class ManageMenuScreen extends ConsumerStatefulWidget {
   const ManageMenuScreen({super.key});
@@ -32,7 +31,10 @@ class _ManageMenuScreenState extends ConsumerState<ManageMenuScreen> {
   void initState() {
     super.initState();
     // Today + next 6 days
-    _upcomingDates = List.generate(7, (index) => DateTime.now().add(Duration(days: index)));
+    _upcomingDates = List.generate(
+      7,
+      (index) => DateTime.now().add(Duration(days: index)),
+    );
     _selectedDate = _upcomingDates.first;
     _loadMenuForSelectedDate();
   }
@@ -52,11 +54,14 @@ class _ManageMenuScreenState extends ConsumerState<ManageMenuScreen> {
 
     final dateStr = AppDateUtils.formatDateForDb(_selectedDate);
     final menuService = ref.read(menuServiceProvider);
-    
+
     setState(() => _isLoading = true);
 
     try {
-      final menu = await menuService.getMenuForDate(userProfile.messId, dateStr);
+      final menu = await menuService.getMenuForDate(
+        userProfile.messId,
+        dateStr,
+      );
       if (menu != null) {
         _morningController.text = menu.morningItems.join(', ');
         _eveningController.text = menu.eveningItems.join(', ');
@@ -90,23 +95,35 @@ class _ManageMenuScreenState extends ConsumerState<ManageMenuScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final menu = await menuService.getMenuForDate(userProfile.messId, yesterdayStr);
+      final menu = await menuService.getMenuForDate(
+        userProfile.messId,
+        yesterdayStr,
+      );
       if (menu != null) {
         _morningController.text = menu.morningItems.join(', ');
         _eveningController.text = menu.eveningItems.join(', ');
         _morningLabelController.text = menu.morningLabel;
         _eveningLabelController.text = menu.eveningLabel;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Copied yesterday's menu!"), backgroundColor: Colors.green),
+          const SnackBar(
+            content: Text("Copied yesterday's menu!"),
+            backgroundColor: Colors.green,
+          ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Yesterday's menu wasn't found."), backgroundColor: Colors.orange),
+          const SnackBar(
+            content: Text("Yesterday's menu wasn't found."),
+            backgroundColor: Colors.orange,
+          ),
         );
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to copy: $e"), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text("Failed to copy: $e"),
+          backgroundColor: Colors.red,
+        ),
       );
     } finally {
       setState(() => _isLoading = false);
@@ -120,8 +137,16 @@ class _ManageMenuScreenState extends ConsumerState<ManageMenuScreen> {
     setState(() => _isLoading = true);
 
     final dateStr = AppDateUtils.formatDateForDb(_selectedDate);
-    final morningList = _morningController.text.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
-    final eveningList = _eveningController.text.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+    final morningList = _morningController.text
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+    final eveningList = _eveningController.text
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
 
     final menu = MenuModel(
       date: dateStr,
@@ -138,16 +163,22 @@ class _ManageMenuScreenState extends ConsumerState<ManageMenuScreen> {
       await menuService.updateMenu(userProfile.messId, menu);
       ref.invalidate(weeklyMenuProvider);
       ref.invalidate(todayMenuProvider);
-      
+
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Menu saved successfully!'), backgroundColor: Colors.green),
+          const SnackBar(
+            content: Text('Menu saved successfully!'),
+            backgroundColor: Colors.green,
+          ),
         );
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to save menu: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('Failed to save menu: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     } finally {
@@ -174,12 +205,13 @@ class _ManageMenuScreenState extends ConsumerState<ManageMenuScreen> {
           children: [
             Text(
               'Select Date to Edit',
-              style: AppTextStyles.caption(context, color: colors.text2).copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: AppTextStyles.caption(
+                context,
+                color: colors.text2,
+              ).copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
-            
+
             // Horizontal list of upcoming edit targets
             SizedBox(
               height: 52,
@@ -188,7 +220,9 @@ class _ManageMenuScreenState extends ConsumerState<ManageMenuScreen> {
                 itemCount: _upcomingDates.length,
                 itemBuilder: (context, index) {
                   final date = _upcomingDates[index];
-                  final isSelected = date.day == _selectedDate.day && date.month == _selectedDate.month;
+                  final isSelected =
+                      date.day == _selectedDate.day &&
+                      date.month == _selectedDate.month;
 
                   return GestureDetector(
                     onTap: () {
@@ -211,9 +245,10 @@ class _ManageMenuScreenState extends ConsumerState<ManageMenuScreen> {
                       ),
                       child: Text(
                         DateFormat('EEE, d MMM').format(date),
-                        style: AppTextStyles.caption(context, color: isSelected ? colors.bg : colors.text).copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: AppTextStyles.caption(
+                          context,
+                          color: isSelected ? colors.bg : colors.text,
+                        ).copyWith(fontWeight: FontWeight.bold),
                       ),
                     ),
                   );
@@ -227,7 +262,10 @@ class _ManageMenuScreenState extends ConsumerState<ManageMenuScreen> {
               children: [
                 Text(
                   'Meal Configuration',
-                  style: AppTextStyles.headingSmall(context, color: colors.text),
+                  style: AppTextStyles.headingSmall(
+                    context,
+                    color: colors.text,
+                  ),
                 ),
                 TextButton.icon(
                   onPressed: _copyYesterdayMenu,
@@ -260,7 +298,13 @@ class _ManageMenuScreenState extends ConsumerState<ManageMenuScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Breakfast (Morning)', style: AppTextStyles.bodyLarge(context, color: colors.yellowDark)),
+                    Text(
+                      'Breakfast (Morning)',
+                      style: AppTextStyles.bodyLarge(
+                        context,
+                        color: colors.yellowDark,
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     AppTextField(
                       label: 'Meal Label (Headline)',
@@ -277,7 +321,13 @@ class _ManageMenuScreenState extends ConsumerState<ManageMenuScreen> {
                       padding: EdgeInsets.symmetric(vertical: 18.0),
                       child: Divider(height: 1),
                     ),
-                    Text('Dinner (Evening)', style: AppTextStyles.bodyLarge(context, color: colors.yellowDark)),
+                    Text(
+                      'Dinner (Evening)',
+                      style: AppTextStyles.bodyLarge(
+                        context,
+                        color: colors.yellowDark,
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     AppTextField(
                       label: 'Meal Label (Headline)',

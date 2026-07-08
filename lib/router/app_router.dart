@@ -28,7 +28,6 @@ import '../features/profile/screens/edit_profile_screen.dart';
 import '../features/notifications/screens/notifications_screen.dart';
 
 import '../core/theme/app_theme.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 // Shell scaffolding widgets for persistent bottom navigation
 class MemberShell extends StatelessWidget {
@@ -37,9 +36,8 @@ class MemberShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final currentPath = GoRouterState.of(context).uri.path;
-    
+
     int getIndex() {
       if (currentPath.contains('/member/attendance')) return 1;
       if (currentPath.contains('/member/menu')) return 2;
@@ -70,31 +68,36 @@ class MemberShell extends StatelessWidget {
 
     return Scaffold(
       body: child,
-      bottomNavigationBar: Container(
-        height: 80,
-        decoration: BoxDecoration(
-          color: colors.card,
-          border: Border(top: BorderSide(color: colors.cardBorder)),
-        ),
-        padding: const EdgeInsets.only(top: 8),
-        child: BottomNavigationBar(
-          currentIndex: getIndex(),
-          onTap: navigate,
-          backgroundColor: colors.card,
-          selectedItemColor: colors.yellowDark,
-          unselectedItemColor: colors.text2.withOpacity(0.5),
-          selectedLabelStyle: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.bold),
-          unselectedLabelStyle: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.w500),
-          type: BottomNavigationBarType.fixed,
-          elevation: 0,
-          items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.home_outlined), activeIcon: Icon(Icons.home), label: 'Home'),
-            BottomNavigationBarItem(icon: Icon(Icons.check_circle_outline), activeIcon: Icon(Icons.check_circle), label: 'Attendance'),
-            BottomNavigationBarItem(icon: Icon(Icons.restaurant_menu), activeIcon: Icon(Icons.restaurant), label: 'Menu'),
-            BottomNavigationBarItem(icon: Icon(Icons.receipt_long_outlined), activeIcon: Icon(Icons.receipt_long), label: 'Bill'),
-            BottomNavigationBarItem(icon: Icon(Icons.event_outlined), activeIcon: Icon(Icons.event), label: 'Leave'),
-          ],
-        ),
+      bottomNavigationBar: _ShellNavigationBar(
+        selectedIndex: getIndex(),
+        onDestinationSelected: navigate,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.check_circle_outline),
+            selectedIcon: Icon(Icons.check_circle),
+            label: 'Attendance',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.restaurant_menu),
+            selectedIcon: Icon(Icons.restaurant),
+            label: 'Menu',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.receipt_long_outlined),
+            selectedIcon: Icon(Icons.receipt_long),
+            label: 'Bill',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.event_outlined),
+            selectedIcon: Icon(Icons.event),
+            label: 'Leave',
+          ),
+        ],
       ),
     );
   }
@@ -106,7 +109,6 @@ class OwnerShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final currentPath = GoRouterState.of(context).uri.path;
 
     int getIndex() {
@@ -139,30 +141,91 @@ class OwnerShell extends StatelessWidget {
 
     return Scaffold(
       body: child,
-      bottomNavigationBar: Container(
-        height: 80,
-        decoration: BoxDecoration(
-          color: colors.card,
-          border: Border(top: BorderSide(color: colors.cardBorder)),
-        ),
-        padding: const EdgeInsets.only(top: 8),
-        child: BottomNavigationBar(
-          currentIndex: getIndex(),
-          onTap: navigate,
-          backgroundColor: colors.card,
-          selectedItemColor: colors.yellowDark,
-          unselectedItemColor: colors.text2.withOpacity(0.5),
-          selectedLabelStyle: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.bold),
-          unselectedLabelStyle: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.w500),
-          type: BottomNavigationBarType.fixed,
-          elevation: 0,
-          items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.dashboard_outlined), activeIcon: Icon(Icons.dashboard), label: 'Dashboard'),
-            BottomNavigationBarItem(icon: Icon(Icons.rule), activeIcon: Icon(Icons.rule_folder), label: 'Mark'),
-            BottomNavigationBarItem(icon: Icon(Icons.restaurant_menu), activeIcon: Icon(Icons.restaurant), label: 'Menu'),
-            BottomNavigationBarItem(icon: Icon(Icons.group_outlined), activeIcon: Icon(Icons.group), label: 'Members'),
-            BottomNavigationBarItem(icon: Icon(Icons.payments_outlined), activeIcon: Icon(Icons.payments), label: 'Bills'),
-          ],
+      bottomNavigationBar: _ShellNavigationBar(
+        selectedIndex: getIndex(),
+        onDestinationSelected: navigate,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.dashboard_outlined),
+            selectedIcon: Icon(Icons.dashboard),
+            label: 'Dashboard',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.rule),
+            selectedIcon: Icon(Icons.rule_folder),
+            label: 'Mark',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.restaurant_menu),
+            selectedIcon: Icon(Icons.restaurant),
+            label: 'Menu',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.group_outlined),
+            selectedIcon: Icon(Icons.group),
+            label: 'Members',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.payments_outlined),
+            selectedIcon: Icon(Icons.payments),
+            label: 'Bills',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ShellNavigationBar extends StatelessWidget {
+  final int selectedIndex;
+  final ValueChanged<int> onDestinationSelected;
+  final List<NavigationDestination> destinations;
+
+  const _ShellNavigationBar({
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    required this.destinations,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.card,
+        border: Border(top: BorderSide(color: colors.cardBorder)),
+        boxShadow: colors.shadowSm,
+      ),
+      child: SafeArea(
+        top: false,
+        child: NavigationBarTheme(
+          data: NavigationBarThemeData(
+            height: 66,
+            backgroundColor: colors.card,
+            indicatorColor: colors.yellowLight,
+            labelTextStyle: WidgetStateProperty.resolveWith((states) {
+              final selected = states.contains(WidgetState.selected);
+              return TextStyle(
+                fontSize: 10,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                color: selected ? colors.yellowDark : colors.text3,
+              );
+            }),
+            iconTheme: WidgetStateProperty.resolveWith((states) {
+              final selected = states.contains(WidgetState.selected);
+              return IconThemeData(
+                color: selected ? colors.yellowDark : colors.text3,
+                size: 22,
+              );
+            }),
+          ),
+          child: NavigationBar(
+            selectedIndex: selectedIndex,
+            onDestinationSelected: onDestinationSelected,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+            destinations: destinations,
+          ),
         ),
       ),
     );
@@ -182,7 +245,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (authState.isLoading) return null;
 
       if (!isLoggedIn) {
-        if (path == '/' || path == '/onboarding' || path == '/login' || path == '/register') {
+        if (path == '/' ||
+            path == '/onboarding' ||
+            path == '/login' ||
+            path == '/register') {
           return null;
         }
         return '/login';
@@ -199,12 +265,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
 
       if (userProfile.messId.isEmpty) {
-        if (path == '/create-mess' || path == '/join-mess' || path == '/register') return null;
+        if (path == '/create-mess' ||
+            path == '/join-mess' ||
+            path == '/register')
+          return null;
         return userProfile.role == 'owner' ? '/create-mess' : '/join-mess';
       }
 
       // Root path redirects to role main screens
-      if (path == '/' || path == '/login' || path == '/register' || path == '/onboarding') {
+      if (path == '/' ||
+          path == '/login' ||
+          path == '/register' ||
+          path == '/onboarding') {
         return userProfile.role == 'owner' ? '/owner/home' : '/member/home';
       }
 
@@ -219,18 +291,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const SplashScreen(),
-      ),
+      GoRoute(path: '/', builder: (context, state) => const SplashScreen()),
       GoRoute(
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),
       ),
-      GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginScreen(),
-      ),
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterScreen(),

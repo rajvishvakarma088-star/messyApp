@@ -73,4 +73,40 @@ class BillModel {
       'paymentMethod': paymentMethod,
     };
   }
+
+  BillModel copyWith({
+    String? memberName,
+    String? month,
+    String? plan,
+    double? planCost,
+    int? morningMealsAttended,
+    int? eveningMealsAttended,
+    double? morningAmount,
+    double? eveningAmount,
+    double? leaveSavings,
+    double? maintenanceCharge,
+    double? totalAmount,
+    String? status,
+    DateTime? paidAt,
+    String? paymentMethod,
+    bool clearPayment = false,
+  }) {
+    return BillModel(
+      memberId: memberId,
+      memberName: memberName ?? this.memberName,
+      month: month ?? this.month,
+      plan: plan ?? this.plan,
+      planCost: planCost ?? this.planCost,
+      morningMealsAttended: morningMealsAttended ?? this.morningMealsAttended,
+      eveningMealsAttended: eveningMealsAttended ?? this.eveningMealsAttended,
+      morningAmount: morningAmount ?? this.morningAmount,
+      eveningAmount: eveningAmount ?? this.eveningAmount,
+      leaveSavings: leaveSavings ?? this.leaveSavings,
+      maintenanceCharge: maintenanceCharge ?? this.maintenanceCharge,
+      totalAmount: totalAmount ?? this.totalAmount,
+      status: status ?? this.status,
+      paidAt: clearPayment ? null : paidAt ?? this.paidAt,
+      paymentMethod: clearPayment ? null : paymentMethod ?? this.paymentMethod,
+    );
+  }
 }

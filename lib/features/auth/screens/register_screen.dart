@@ -49,7 +49,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final firebaseUser = ref.read(authServiceProvider).currentUser;
     if (firebaseUser == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Not authenticated. Please log in.'), backgroundColor: Colors.red),
+        const SnackBar(
+          content: Text('Not authenticated. Please log in.'),
+          backgroundColor: Colors.red,
+        ),
       );
       context.go('/login');
       return;
@@ -67,10 +70,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     try {
       await ref.read(authServiceProvider).createUserProfile(newUser);
       ref.invalidate(userProfileProvider);
-      await ref.refresh(userProfileProvider.future);
+      await ref.read(userProfileProvider.future);
 
       if (!mounted) return;
-      
+
       if (_selectedRole == 'owner') {
         context.go('/create-mess');
       } else {
@@ -79,7 +82,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     } catch (e) {
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error saving profile: $e'), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text('Error saving profile: $e'),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
@@ -115,7 +121,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         label: 'Full Name',
                         hintText: 'John Doe',
                         controller: _nameController,
-                        validator: (val) => Validators.validateRequired(val, 'Name'),
+                        validator: (val) =>
+                            Validators.validateRequired(val, 'Name'),
                       ),
                       const SizedBox(height: 16),
                       AppTextField(
@@ -129,9 +136,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           'Choose Your Role',
-                          style: AppTextStyles.caption(context, color: colors.text2).copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: AppTextStyles.caption(
+                            context,
+                            color: colors.text2,
+                          ).copyWith(fontWeight: FontWeight.bold),
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -139,27 +147,36 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         children: [
                           Expanded(
                             child: GestureDetector(
-                              onTap: () => setState(() => _selectedRole = 'member'),
+                              onTap: () =>
+                                  setState(() => _selectedRole = 'member'),
                               child: Container(
                                 height: 80,
                                 decoration: BoxDecoration(
-                                  color: _selectedRole == 'member' ? colors.yellowLight : colors.card,
+                                  color: _selectedRole == 'member'
+                                      ? colors.yellowLight
+                                      : colors.card,
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
-                                    color: _selectedRole == 'member' ? colors.yellow : colors.cardBorder,
+                                    color: _selectedRole == 'member'
+                                        ? colors.yellow
+                                        : colors.cardBorder,
                                     width: 1.5,
                                   ),
                                 ),
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    const Text('🙋', style: TextStyle(fontSize: 24)),
+                                    const Text(
+                                      '🙋',
+                                      style: TextStyle(fontSize: 24),
+                                    ),
                                     const SizedBox(height: 4),
                                     Text(
                                       "I'm a resident",
-                                      style: AppTextStyles.caption(context, color: colors.text).copyWith(
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                      style: AppTextStyles.caption(
+                                        context,
+                                        color: colors.text,
+                                      ).copyWith(fontWeight: FontWeight.bold),
                                     ),
                                   ],
                                 ),
@@ -169,27 +186,36 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: GestureDetector(
-                              onTap: () => setState(() => _selectedRole = 'owner'),
+                              onTap: () =>
+                                  setState(() => _selectedRole = 'owner'),
                               child: Container(
                                 height: 80,
                                 decoration: BoxDecoration(
-                                  color: _selectedRole == 'owner' ? colors.yellowLight : colors.card,
+                                  color: _selectedRole == 'owner'
+                                      ? colors.yellowLight
+                                      : colors.card,
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
-                                    color: _selectedRole == 'owner' ? colors.yellow : colors.cardBorder,
+                                    color: _selectedRole == 'owner'
+                                        ? colors.yellow
+                                        : colors.cardBorder,
                                     width: 1.5,
                                   ),
                                 ),
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    const Text('🏪', style: TextStyle(fontSize: 24)),
+                                    const Text(
+                                      '🏪',
+                                      style: TextStyle(fontSize: 24),
+                                    ),
                                     const SizedBox(height: 4),
                                     Text(
                                       "I own a mess",
-                                      style: AppTextStyles.caption(context, color: colors.text).copyWith(
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                      style: AppTextStyles.caption(
+                                        context,
+                                        color: colors.text,
+                                      ).copyWith(fontWeight: FontWeight.bold),
                                     ),
                                   ],
                                 ),

@@ -39,9 +39,10 @@ class AppTextField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: AppTextStyles.caption(context, color: colors.text2).copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: AppTextStyles.caption(
+            context,
+            color: colors.text2,
+          ).copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 6),
         TextFormField(
@@ -61,7 +62,10 @@ class AppTextField extends StatelessWidget {
             suffixIcon: suffixIcon,
             filled: true,
             fillColor: colors.card,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide(color: colors.cardBorder),

@@ -16,21 +16,24 @@ class LeaveBalanceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final remaining = (totalAllowed - used).clamp(0, totalAllowed);
+    final totalText = '$totalAllowed Day${totalAllowed == 1 ? '' : 's'}';
+    final usedText = '$used Day${used == 1 ? '' : 's'}';
+    final remainingText = '$remaining Day${remaining == 1 ? '' : 's'}';
 
     return Row(
       children: [
         Expanded(
           child: StatCard(
             title: 'Allowed Leaves',
-            value: '$totalAllowed Days',
+            value: totalText,
             icon: Icons.event,
           ),
         ),
         const SizedBox(width: 8),
         Expanded(
           child: StatCard(
-            title: 'Used',
-            value: '$used Days',
+            title: 'Used / Pending',
+            value: usedText,
             icon: Icons.check_circle_outline,
             textColor: colors.orange,
           ),
@@ -39,7 +42,7 @@ class LeaveBalanceRow extends StatelessWidget {
         Expanded(
           child: StatCard(
             title: 'Remaining',
-            value: '$remaining Days',
+            value: remainingText,
             icon: Icons.hourglass_empty,
             textColor: colors.green,
           ),

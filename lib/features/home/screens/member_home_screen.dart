@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_button.dart';
@@ -12,7 +11,7 @@ import '../../../providers/menu_provider.dart';
 import '../../../providers/leave_provider.dart';
 import '../../../providers/attendance_provider.dart';
 import '../../../providers/bill_provider.dart';
-import '../../../providers/theme_provider.dart';
+import '../../../providers/notification_provider.dart';
 import '../../../models/attendance_record_model.dart';
 import '../widgets/hero_mess_card.dart';
 import '../widgets/today_meal_row.dart';
@@ -25,19 +24,22 @@ class MemberHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
-    
+
     // Auth & Profile
     final userProfileAsync = ref.watch(userProfileProvider);
     final currentMemberAsync = ref.watch(currentMemberProvider);
-    
+
     // Mess details
     final messAsync = ref.watch(currentMessProvider);
-    
+
     // Daily meal menu & attendance
     final menuAsync = ref.watch(todayMenuProvider);
     final attendanceRecords = ref.watch(todayAttendanceProvider).value ?? [];
+    final unreadNotifications = ref.watch(unreadNotificationsCountProvider);
 
-    if (userProfileAsync.isLoading || currentMemberAsync.isLoading || messAsync.isLoading) {
+    if (userProfileAsync.isLoading ||
+        currentMemberAsync.isLoading ||
+        messAsync.isLoading) {
       return Scaffold(
         backgroundColor: colors.bg,
         body: const Center(child: CircularProgressIndicator()),
@@ -64,19 +66,22 @@ class MemberHomeScreen extends ConsumerWidget {
                   ref.invalidate(userProfileProvider);
                   if (context.mounted) context.go('/login');
                 },
-              )
+              ),
             ],
           ),
         ),
       );
     }
 
-    // Find current user's today's attendance record
+    final memberId = member?.id ?? user.uid;
+    final memberName = member?.name ?? user.name;
+
+    // Find current member's today's attendance record
     final myAttendance = attendanceRecords.firstWhere(
-      (rec) => rec.memberId == user.uid,
+      (rec) => rec.memberId == memberId,
       orElse: () => AttendanceRecordModel(
-        memberId: user.uid,
-        memberName: user.name,
+        memberId: memberId,
+        memberName: memberName,
         morningStatus: 'pending',
         eveningStatus: 'pending',
         markedBy: '',
@@ -85,12 +90,16 @@ class MemberHomeScreen extends ConsumerWidget {
 
     // Dynamic stats
     final leaves = ref.watch(myLeavesProvider).value ?? [];
-    final approvedLeavesCount = leaves.where((l) => l.status == 'approved').length;
+    final approvedLeavesCount = leaves
+        .where((l) => l.status == 'approved')
+        .length;
 
     // Calculate month metrics
     final selectedMonth = ref.watch(selectedBillMonthProvider);
-    final monthAttendanceAsync = ref.watch(memberMonthAttendanceProvider(selectedMonth));
-    
+    final monthAttendanceAsync = ref.watch(
+      memberMonthAttendanceProvider(selectedMonth),
+    );
+
     int mealsAttended = 0;
     monthAttendanceAsync.whenData((map) {
       for (var rec in map.values) {
@@ -100,7 +109,8 @@ class MemberHomeScreen extends ConsumerWidget {
     });
 
     final liveBillAsync = ref.watch(liveMonthlyBillProvider);
-    final billAmount = liveBillAsync.value?.totalAmount.toStringAsFixed(0) ?? '0';
+    final billAmount =
+        liveBillAsync.value?.totalAmount.toStringAsFixed(0) ?? '0';
 
     return Scaffold(
       backgroundColor: colors.bg,
@@ -120,7 +130,10 @@ class MemberHomeScreen extends ConsumerWidget {
               children: [
                 // ─── CUSTOM HEADER ───
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 12.0),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18.0,
+                    vertical: 12.0,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -129,15 +142,22 @@ class MemberHomeScreen extends ConsumerWidget {
                         children: [
                           Text(
                             'Namaste 🙏',
-                            style: AppTextStyles.caption(context, color: colors.text3).copyWith(
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.6,
-                            ),
+                            style:
+                                AppTextStyles.caption(
+                                  context,
+                                  color: colors.text3,
+                                ).copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 0.6,
+                                ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             user.name,
-                            style: AppTextStyles.headingMedium(context, color: colors.text),
+                            style: AppTextStyles.headingMedium(
+                              context,
+                              color: colors.text,
+                            ),
                           ),
                         ],
                       ),
@@ -154,7 +174,19 @@ class MemberHomeScreen extends ConsumerWidget {
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(color: colors.cardBorder),
                               ),
-                              child: Icon(Icons.notifications_none, size: 18, color: colors.text2),
+                              child: Badge(
+                                isLabelVisible: unreadNotifications > 0,
+                                label: Text(
+                                  unreadNotifications > 9
+                                      ? '9+'
+                                      : '$unreadNotifications',
+                                ),
+                                child: Icon(
+                                  Icons.notifications_none,
+                                  size: 18,
+                                  color: colors.text2,
+                                ),
+                              ),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -169,7 +201,11 @@ class MemberHomeScreen extends ConsumerWidget {
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(color: colors.cardBorder),
                               ),
-                              child: Icon(Icons.person_outline, size: 18, color: colors.text2),
+                              child: Icon(
+                                Icons.person_outline,
+                                size: 18,
+                                color: colors.text2,
+                              ),
                             ),
                           ),
                         ],
@@ -177,10 +213,13 @@ class MemberHomeScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                
+
                 // ─── HERO CARD ───
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16.0,
+                    vertical: 8.0,
+                  ),
                   child: HeroMessCard(mess: mess, member: member),
                 ),
                 const SizedBox(height: 12),
@@ -198,7 +237,7 @@ class MemberHomeScreen extends ConsumerWidget {
                   ),
                   error: (_, __) => TodayMealRow(attendance: myAttendance),
                 ),
-                
+
                 const SizedBox(height: 20),
 
                 // ─── MONTHLY STATS ───
@@ -206,7 +245,10 @@ class MemberHomeScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Text(
                     'This Month Stats 📊',
-                    style: AppTextStyles.headingSmall(context, color: colors.text),
+                    style: AppTextStyles.headingSmall(
+                      context,
+                      color: colors.text,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -216,7 +258,7 @@ class MemberHomeScreen extends ConsumerWidget {
                     mealsAttended: mealsAttended.toString(),
                     leavesTaken: approvedLeavesCount.toString(),
                     billAmount: billAmount,
-                    avgRating: '4.5',
+                    avgRating: '—',
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -226,14 +268,17 @@ class MemberHomeScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Text(
                     'Quick Actions ⚡',
-                    style: AppTextStyles.headingSmall(context, color: colors.text),
+                    style: AppTextStyles.headingSmall(
+                      context,
+                      color: colors.text,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
                 QuickActionList(
                   messId: mess.id,
-                  memberId: user.uid,
-                  memberName: user.name,
+                  memberId: memberId,
+                  memberName: memberName,
                 ),
                 const SizedBox(height: 32),
               ],

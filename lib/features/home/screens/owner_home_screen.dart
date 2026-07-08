@@ -11,7 +11,7 @@ import '../../../providers/mess_provider.dart';
 import '../../../providers/member_provider.dart';
 import '../../../providers/leave_provider.dart';
 import '../../../providers/attendance_provider.dart';
-import '../../../providers/bill_provider.dart';
+import '../../../providers/notification_provider.dart';
 
 class OwnerHomeScreen extends ConsumerWidget {
   const OwnerHomeScreen({super.key});
@@ -19,12 +19,13 @@ class OwnerHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
-    
+
     final userProfileAsync = ref.watch(userProfileProvider);
     final messAsync = ref.watch(currentMessProvider);
     final membersAsync = ref.watch(messMembersProvider);
     final pendingLeavesAsync = ref.watch(pendingLeavesProvider);
-    
+    final unreadNotifications = ref.watch(unreadNotificationsCountProvider);
+
     // Attendance counts
     final todayAttendance = ref.watch(todayAttendanceProvider).value ?? [];
 
@@ -54,7 +55,7 @@ class OwnerHomeScreen extends ConsumerWidget {
                   ref.invalidate(userProfileProvider);
                   if (context.mounted) context.go('/login');
                 },
-              )
+              ),
             ],
           ),
         ),
@@ -63,7 +64,9 @@ class OwnerHomeScreen extends ConsumerWidget {
 
     // Calculations
     final membersList = membersAsync.value ?? [];
-    final activeMembersCount = membersList.where((m) => m.isActive && m.role == 'member').length;
+    final activeMembersCount = membersList
+        .where((m) => m.isActive && m.role == 'member')
+        .length;
     final pendingLeavesCount = pendingLeavesAsync.value?.length ?? 0;
 
     int morningAte = 0;
@@ -73,12 +76,28 @@ class OwnerHomeScreen extends ConsumerWidget {
       if (rec.eveningStatus == 'ate') eveningAte++;
     }
 
-    // Mock recent activity log for demo context
     final List<Map<String, String>> activities = [
-      {'title': 'Marked Attendance', 'time': '9:00 AM', 'desc': 'Morning attendance marked for all residents'},
-      if (pendingLeavesCount > 0)
-        {'title': 'New Leave Applied', 'time': 'Just now', 'desc': 'Leave request pending review'},
-      {'title': 'Menu Updated', 'time': 'Yesterday', 'desc': 'Weekly meal menu was updated by you'},
+      {
+        'title': 'Attendance overview',
+        'time': 'Today',
+        'desc':
+            '$morningAte morning meals and $eveningAte evening meals are marked as ate.',
+      },
+      {
+        'title': pendingLeavesCount > 0
+            ? 'Leave review pending'
+            : 'Leave queue clear',
+        'time': 'Live',
+        'desc': pendingLeavesCount > 0
+            ? '$pendingLeavesCount leave request${pendingLeavesCount == 1 ? '' : 's'} waiting for approval.'
+            : 'No pending leave approvals right now.',
+      },
+      {
+        'title': 'Residents linked',
+        'time': 'Live',
+        'desc':
+            '$activeMembersCount active resident${activeMembersCount == 1 ? '' : 's'} currently mapped to ${mess.name}.',
+      },
     ];
 
     return Scaffold(
@@ -98,7 +117,10 @@ class OwnerHomeScreen extends ConsumerWidget {
               children: [
                 // ─── HEADER ───
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 12.0),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18.0,
+                    vertical: 12.0,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -107,15 +129,22 @@ class OwnerHomeScreen extends ConsumerWidget {
                         children: [
                           Text(
                             'Owner Dashboard 🏪',
-                            style: AppTextStyles.caption(context, color: colors.text3).copyWith(
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.6,
-                            ),
+                            style:
+                                AppTextStyles.caption(
+                                  context,
+                                  color: colors.text3,
+                                ).copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 0.6,
+                                ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             mess.name,
-                            style: AppTextStyles.headingMedium(context, color: colors.text),
+                            style: AppTextStyles.headingMedium(
+                              context,
+                              color: colors.text,
+                            ),
                           ),
                         ],
                       ),
@@ -132,7 +161,19 @@ class OwnerHomeScreen extends ConsumerWidget {
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(color: colors.cardBorder),
                               ),
-                              child: Icon(Icons.notifications_none, size: 18, color: colors.text2),
+                              child: Badge(
+                                isLabelVisible: unreadNotifications > 0,
+                                label: Text(
+                                  unreadNotifications > 9
+                                      ? '9+'
+                                      : '$unreadNotifications',
+                                ),
+                                child: Icon(
+                                  Icons.notifications_none,
+                                  size: 18,
+                                  color: colors.text2,
+                                ),
+                              ),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -147,7 +188,11 @@ class OwnerHomeScreen extends ConsumerWidget {
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(color: colors.cardBorder),
                               ),
-                              child: Icon(Icons.person_outline, size: 18, color: colors.text2),
+                              child: Icon(
+                                Icons.person_outline,
+                                size: 18,
+                                color: colors.text2,
+                              ),
                             ),
                           ),
                         ],
@@ -158,7 +203,10 @@ class OwnerHomeScreen extends ConsumerWidget {
 
                 // ─── BLUE GRADIENT SUMMARY HERO CARD ───
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16.0,
+                    vertical: 8.0,
+                  ),
                   child: Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(22),
@@ -244,7 +292,10 @@ class OwnerHomeScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Text(
                     'Pending Actions ⚠️',
-                    style: AppTextStyles.headingSmall(context, color: colors.text),
+                    style: AppTextStyles.headingSmall(
+                      context,
+                      color: colors.text,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -257,7 +308,9 @@ class OwnerHomeScreen extends ConsumerWidget {
                           title: 'Leave Approvals',
                           value: '$pendingLeavesCount Requests',
                           icon: Icons.hourglass_empty,
-                          textColor: pendingLeavesCount > 0 ? colors.orange : null,
+                          textColor: pendingLeavesCount > 0
+                              ? colors.orange
+                              : null,
                           onTap: () => context.go('/owner/leaves'),
                         ),
                       ),
@@ -281,7 +334,10 @@ class OwnerHomeScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Text(
                     'Quick Actions ⚡',
-                    style: AppTextStyles.headingSmall(context, color: colors.text),
+                    style: AppTextStyles.headingSmall(
+                      context,
+                      color: colors.text,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -290,17 +346,38 @@ class OwnerHomeScreen extends ConsumerWidget {
                   child: GridView(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 1.6,
-                    ),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: 1.6,
+                        ),
                     children: [
-                      _buildShortcutCard(context, Icons.check_circle_outline, 'Mark Daily Attendance', () => context.go('/owner/attendance')),
-                      _buildShortcutCard(context, Icons.restaurant_menu, 'Manage Meal Menu', () => context.go('/owner/menu')),
-                      _buildShortcutCard(context, Icons.payments_outlined, 'Generate & View Bills', () => context.go('/owner/bills')),
-                      _buildShortcutCard(context, Icons.person_add_alt_1, 'Add New Resident', () => context.go('/owner/add-member')),
+                      _buildShortcutCard(
+                        context,
+                        Icons.check_circle_outline,
+                        'Mark Daily Attendance',
+                        () => context.go('/owner/attendance'),
+                      ),
+                      _buildShortcutCard(
+                        context,
+                        Icons.restaurant_menu,
+                        'Manage Meal Menu',
+                        () => context.go('/owner/menu'),
+                      ),
+                      _buildShortcutCard(
+                        context,
+                        Icons.payments_outlined,
+                        'Generate & View Bills',
+                        () => context.go('/owner/bills'),
+                      ),
+                      _buildShortcutCard(
+                        context,
+                        Icons.person_add_alt_1,
+                        'Add New Resident',
+                        () => context.go('/owner/add-member'),
+                      ),
                     ],
                   ),
                 ),
@@ -312,7 +389,10 @@ class OwnerHomeScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Text(
                     'Recent Activity 📝',
-                    style: AppTextStyles.headingSmall(context, color: colors.text),
+                    style: AppTextStyles.headingSmall(
+                      context,
+                      color: colors.text,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -350,14 +430,33 @@ class OwnerHomeScreen extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(act['title']!, style: AppTextStyles.bodyLarge(context, color: colors.text)),
-                                    Text(act['time']!, style: AppTextStyles.caption(context, color: colors.text3)),
+                                    Text(
+                                      act['title']!,
+                                      style: AppTextStyles.bodyLarge(
+                                        context,
+                                        color: colors.text,
+                                      ),
+                                    ),
+                                    Text(
+                                      act['time']!,
+                                      style: AppTextStyles.caption(
+                                        context,
+                                        color: colors.text3,
+                                      ),
+                                    ),
                                   ],
                                 ),
                                 const SizedBox(height: 2),
-                                Text(act['desc']!, style: AppTextStyles.bodyMedium(context, color: colors.text2)),
+                                Text(
+                                  act['desc']!,
+                                  style: AppTextStyles.bodyMedium(
+                                    context,
+                                    color: colors.text2,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -401,9 +500,10 @@ class OwnerHomeScreen extends ConsumerWidget {
             Icon(icon, color: colors.yellowDark, size: 24),
             Text(
               label,
-              style: AppTextStyles.bodyLarge(context, color: colors.text).copyWith(
-                fontSize: 12,
-              ),
+              style: AppTextStyles.bodyLarge(
+                context,
+                color: colors.text,
+              ).copyWith(fontSize: 12),
             ),
           ],
         ),

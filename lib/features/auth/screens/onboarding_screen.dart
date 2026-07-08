@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -21,19 +20,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     {
       'title': 'Track meals easily',
       'subtitle': 'Mark your morning and evening meal status in a single tap.',
-      'lottieUrl': 'https://assets5.lottiefiles.com/packages/lf20_5m13hgph.json',
+      'lottieUrl':
+          'https://assets5.lottiefiles.com/packages/lf20_5m13hgph.json',
       'emoji': '🍲',
     },
     {
       'title': 'Auto-calculate your bill',
-      'subtitle': 'Dynamic bill recalculations based on leaves and plan pricing.',
-      'lottieUrl': 'https://assets5.lottiefiles.com/packages/lf20_yzn8t3zp.json',
+      'subtitle':
+          'Dynamic bill recalculations based on leaves and plan pricing.',
+      'lottieUrl':
+          'https://assets5.lottiefiles.com/packages/lf20_yzn8t3zp.json',
       'emoji': '🧾',
     },
     {
       'title': 'Apply leave in one tap',
-      'subtitle': 'Save money by requesting leaves. Deductions apply automatically.',
-      'lottieUrl': 'https://assets5.lottiefiles.com/packages/lf20_pep8sksw.json',
+      'subtitle':
+          'Save money by requesting leaves. Deductions apply automatically.',
+      'lottieUrl':
+          'https://assets5.lottiefiles.com/packages/lf20_pep8sksw.json',
       'emoji': '🏖️',
     },
   ];
@@ -55,9 +59,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   onPressed: () => context.go('/login'),
                   child: Text(
                     'Skip',
-                    style: AppTextStyles.caption(context, color: colors.yellowDark).copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: AppTextStyles.caption(
+                      context,
+                      color: colors.yellowDark,
+                    ).copyWith(fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -106,13 +111,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         Text(
                           data['title']!,
                           textAlign: TextAlign.center,
-                          style: AppTextStyles.headingLarge(context, color: colors.text),
+                          style: AppTextStyles.headingLarge(
+                            context,
+                            color: colors.text,
+                          ),
                         ),
                         const SizedBox(height: 12),
                         Text(
                           data['subtitle']!,
                           textAlign: TextAlign.center,
-                          style: AppTextStyles.bodyMedium(context, color: colors.text2),
+                          style: AppTextStyles.bodyMedium(
+                            context,
+                            color: colors.text2,
+                          ),
                         ),
                         const SizedBox(height: 48),
                       ],
@@ -131,7 +142,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   height: 8,
                   width: _currentPage == index ? 24 : 8,
                   decoration: BoxDecoration(
-                    color: _currentPage == index ? colors.yellow : colors.text3.withOpacity(0.3),
+                    color: _currentPage == index
+                        ? colors.yellow
+                        : colors.text3.withOpacity(0.3),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -139,9 +152,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             const SizedBox(height: 32),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 24.0,
+                vertical: 16.0,
+              ),
               child: AppButton(
-                text: _currentPage == _onboardingData.length - 1 ? 'Get Started' : 'Next',
+                text: _currentPage == _onboardingData.length - 1
+                    ? 'Get Started'
+                    : 'Next',
                 onPressed: () {
                   if (_currentPage == _onboardingData.length - 1) {
                     context.go('/login');

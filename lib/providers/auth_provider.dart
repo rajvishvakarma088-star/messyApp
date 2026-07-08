@@ -15,7 +15,7 @@ final authStateProvider = StreamProvider((ref) {
 final userProfileProvider = FutureProvider<UserModel?>((ref) async {
   final authState = ref.watch(authStateProvider).value;
   if (authState == null) return null;
-  
+
   final authService = ref.watch(authServiceProvider);
   return await authService.getUserProfile(authState.uid);
 });
@@ -24,7 +24,13 @@ final userProfileProvider = FutureProvider<UserModel?>((ref) async {
 final currentMemberProvider = FutureProvider<MemberModel?>((ref) async {
   final userProfile = ref.watch(userProfileProvider).value;
   if (userProfile == null || userProfile.messId.isEmpty) return null;
-  
+
   final memberService = MemberService();
-  return await memberService.getMember(userProfile.messId, userProfile.uid);
+  return await memberService.getMemberForUser(
+    messId: userProfile.messId,
+    uid: userProfile.uid,
+    linkedMemberId: userProfile.memberId,
+    phone: userProfile.phone,
+    email: userProfile.email,
+  );
 });

@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/app_text_styles.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/menu_provider.dart';
 import '../../../core/utils/date_utils.dart';
 import '../widgets/menu_day_card.dart';
-import '../../../services/menu_service.dart';
 
 class MenuScreen extends ConsumerWidget {
   const MenuScreen({super.key});
@@ -14,14 +12,15 @@ class MenuScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
-    
+
     final weeklyMenuAsync = ref.watch(weeklyMenuProvider);
     final userProfile = ref.watch(userProfileProvider).value;
 
     // Generate the 7 target dates surrounding today
-    final dates = AppDateUtils.getRecentDatesRange(before: 2, after: 4)
-        .map((d) => AppDateUtils.formatDateForDb(d))
-        .toList();
+    final dates = AppDateUtils.getRecentDatesRange(
+      before: 2,
+      after: 4,
+    ).map((d) => AppDateUtils.formatDateForDb(d)).toList();
 
     return Scaffold(
       backgroundColor: colors.bg,
@@ -61,13 +60,19 @@ class MenuScreen extends ConsumerWidget {
                     );
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Morning meal rated successfully!'), backgroundColor: Colors.green),
+                        const SnackBar(
+                          content: Text('Morning meal rated successfully!'),
+                          backgroundColor: Colors.green,
+                        ),
                       );
                     }
                   } catch (e) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Failed: $e'), backgroundColor: Colors.red),
+                        SnackBar(
+                          content: Text('Failed: $e'),
+                          backgroundColor: Colors.red,
+                        ),
                       );
                     }
                   }
@@ -84,13 +89,19 @@ class MenuScreen extends ConsumerWidget {
                     );
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Evening meal rated successfully!'), backgroundColor: Colors.green),
+                        const SnackBar(
+                          content: Text('Evening meal rated successfully!'),
+                          backgroundColor: Colors.green,
+                        ),
                       );
                     }
                   } catch (e) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Failed: $e'), backgroundColor: Colors.red),
+                        SnackBar(
+                          content: Text('Failed: $e'),
+                          backgroundColor: Colors.red,
+                        ),
                       );
                     }
                   }

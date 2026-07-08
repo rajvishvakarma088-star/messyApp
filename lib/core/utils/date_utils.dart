@@ -46,7 +46,10 @@ class AppDateUtils {
     final year = int.parse(parts[0]);
     final month = int.parse(parts[1]);
     final daysCount = DateTime(year, month + 1, 0).day;
-    return List.generate(daysCount, (index) => DateTime(year, month, index + 1));
+    return List.generate(
+      daysCount,
+      (index) => DateTime(year, month, index + 1),
+    );
   }
 
   static List<DateTime> getRecentDatesRange({int before = 14, int after = 7}) {
@@ -62,11 +65,11 @@ class AppDateUtils {
     try {
       final from = _dbDateFormat.parse(fromStr);
       final to = _dbDateFormat.parse(toStr);
-      
+
       final monthParts = monthStr.split('-');
       final y = int.parse(monthParts[0]);
       final m = int.parse(monthParts[1]);
-      
+
       final monthStart = DateTime(y, m, 1);
       final monthEnd = DateTime(y, m + 1, 0, 23, 59, 59);
 

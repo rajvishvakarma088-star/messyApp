@@ -21,7 +21,9 @@ class LoadingShimmer extends StatelessWidget {
 
     return Shimmer.fromColors(
       baseColor: isDark ? const Color(0xFF24221B) : const Color(0xFFEFE8D3),
-      highlightColor: isDark ? const Color(0xFF333027) : const Color(0xFFFAF4DF),
+      highlightColor: isDark
+          ? const Color(0xFF333027)
+          : const Color(0xFFFAF4DF),
       child: Container(
         width: width,
         height: height,
@@ -73,7 +75,8 @@ class LoadingShimmer extends StatelessWidget {
         childAspectRatio: aspect,
       ),
       itemCount: itemCount,
-      itemBuilder: (_, __) => const LoadingShimmer(width: double.infinity, height: double.infinity),
+      itemBuilder: (_, __) =>
+          const LoadingShimmer(width: double.infinity, height: double.infinity),
     );
   }
 }

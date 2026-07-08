@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_text_styles.dart';
-import '../../../providers/auth_provider.dart';
 import '../../../providers/attendance_provider.dart';
 import '../../../providers/bill_provider.dart';
 import '../../../core/utils/date_utils.dart';
@@ -28,7 +26,11 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
 
   void _changeMonth(int offset) {
     setState(() {
-      _currentMonth = DateTime(_currentMonth.year, _currentMonth.month + offset, 1);
+      _currentMonth = DateTime(
+        _currentMonth.year,
+        _currentMonth.month + offset,
+        1,
+      );
     });
     // Sync with the bill month provider
     final monthStr = AppDateUtils.formatMonthForDb(_currentMonth);
@@ -38,7 +40,7 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
   void _showDayDetails(DateTime date, AttendanceRecordModel? record) {
     final colors = context.colors;
     final dateStr = AppDateUtils.formatDisplayDate(date);
-    
+
     showModalBottomSheet(
       context: context,
       backgroundColor: colors.bg,
@@ -57,9 +59,17 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
                 style: AppTextStyles.headingMedium(context, color: colors.text),
               ),
               const SizedBox(height: 16),
-              _buildDetailRow(context, '🌅 Morning Meal', record?.morningStatus ?? 'pending'),
+              _buildDetailRow(
+                context,
+                '🌅 Morning Meal',
+                record?.morningStatus ?? 'pending',
+              ),
               const Divider(height: 24),
-              _buildDetailRow(context, '🌙 Evening Meal', record?.eveningStatus ?? 'pending'),
+              _buildDetailRow(
+                context,
+                '🌙 Evening Meal',
+                record?.eveningStatus ?? 'pending',
+              ),
               const SizedBox(height: 24),
             ],
           ),
@@ -87,7 +97,10 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(mealName, style: AppTextStyles.bodyLarge(context, color: colors.text)),
+        Text(
+          mealName,
+          style: AppTextStyles.bodyLarge(context, color: colors.text),
+        ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
@@ -96,9 +109,10 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
           ),
           child: Text(
             displayStatus,
-            style: AppTextStyles.caption(context, color: statusColor).copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.caption(
+              context,
+              color: statusColor,
+            ).copyWith(fontWeight: FontWeight.bold),
           ),
         ),
       ],
@@ -109,13 +123,13 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final monthStr = AppDateUtils.formatMonthForDb(_currentMonth);
-    
+
     // Fetch month attendance records
     final attendanceAsync = ref.watch(memberMonthAttendanceProvider(monthStr));
 
     // Get all calendar days in selected month
     final days = AppDateUtils.getDaysInMonth(monthStr);
-    
+
     // Calculate Mon-Sun columns alignment (First day offset)
     final firstDayOfWeek = days.first.weekday; // 1 = Monday, 7 = Sunday
     final emptySpaces = firstDayOfWeek - 1;
@@ -132,7 +146,10 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
         children: [
           // Month picker header
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 12.0,
+            ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -142,7 +159,10 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
                 ),
                 Text(
                   AppDateUtils.formatDisplayMonth(monthStr),
-                  style: AppTextStyles.headingMedium(context, color: colors.text),
+                  style: AppTextStyles.headingMedium(
+                    context,
+                    color: colors.text,
+                  ),
                 ),
                 IconButton(
                   icon: Icon(Icons.chevron_right, color: colors.text),
@@ -162,9 +182,10 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
                   child: Text(
                     day,
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.caption(context, color: colors.text3).copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: AppTextStyles.caption(
+                      context,
+                      color: colors.text3,
+                    ).copyWith(fontWeight: FontWeight.bold),
                   ),
                 );
               }).toList(),
@@ -192,10 +213,11 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 12.0),
                         child: GridView.builder(
                           itemCount: days.length + emptySpaces,
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 7,
-                            childAspectRatio: 1,
-                          ),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 7,
+                                childAspectRatio: 1,
+                              ),
                           itemBuilder: (context, index) {
                             if (index < emptySpaces) {
                               return const SizedBox.shrink();
@@ -213,7 +235,7 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
                         ),
                       ),
                     ),
-                    
+
                     // Summaries Panel
                     Container(
                       margin: const EdgeInsets.all(16),
@@ -227,9 +249,24 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          _buildSummaryItem(context, '$totalAte Meals', 'Ate Count', colors.green),
-                          _buildSummaryItem(context, '${leavesCount ~/ 2} Days', 'Leaves Approved', colors.orange),
-                          _buildSummaryItem(context, '${days.length} Days', 'Total Month', colors.text2),
+                          _buildSummaryItem(
+                            context,
+                            '$totalAte Meals',
+                            'Ate Count',
+                            colors.green,
+                          ),
+                          _buildSummaryItem(
+                            context,
+                            '${leavesCount ~/ 2} Days',
+                            'Leaves Approved',
+                            colors.orange,
+                          ),
+                          _buildSummaryItem(
+                            context,
+                            '${days.length} Days',
+                            'Total Month',
+                            colors.text2,
+                          ),
                         ],
                       ),
                     ),
@@ -237,7 +274,8 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => Center(child: Text('Error loading calendar: $err')),
+              error: (err, _) =>
+                  Center(child: Text('Error loading calendar: $err')),
             ),
           ),
         ],
@@ -245,19 +283,24 @@ class _MyAttendanceScreenState extends ConsumerState<MyAttendanceScreen> {
     );
   }
 
-  Widget _buildSummaryItem(BuildContext context, String value, String label, Color color) {
+  Widget _buildSummaryItem(
+    BuildContext context,
+    String value,
+    String label,
+    Color color,
+  ) {
     final colors = context.colors;
     return Column(
       children: [
         Text(
           value,
-          style: AppTextStyles.headingSmall(context, color: color).copyWith(fontSize: 16),
+          style: AppTextStyles.headingSmall(
+            context,
+            color: color,
+          ).copyWith(fontSize: 16),
         ),
         const SizedBox(height: 2),
-        Text(
-          label,
-          style: AppTextStyles.caption(context, color: colors.text3),
-        ),
+        Text(label, style: AppTextStyles.caption(context, color: colors.text3)),
       ],
     );
   }

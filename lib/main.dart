@@ -25,12 +25,10 @@ void main() async {
     final notificationService = NotificationService();
     await notificationService.init();
   } catch (e) {
-    debugPrint('Firebase initialization failed (Running in offline/mock mode): $e');
+    debugPrint(
+      'Firebase initialization failed (Running in offline/mock mode): $e',
+    );
   }
 
-  runApp(
-    const ProviderScope(
-      child: MyApp(),
-    ),
-  );
+  runApp(const ProviderScope(child: MyApp()));
 }

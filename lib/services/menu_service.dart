@@ -34,14 +34,16 @@ class MenuService {
         .collection('menu')
         .doc(date)
         .snapshots()
-        .map((doc) => doc.exists && doc.data() != null
-            ? MenuModel.fromJson(doc.data()!, doc.id)
-            : null);
+        .map(
+          (doc) => doc.exists && doc.data() != null
+              ? MenuModel.fromJson(doc.data()!, doc.id)
+              : null,
+        );
   }
 
   Stream<List<MenuModel>> streamWeeklyMenu(String messId, List<String> dates) {
     if (dates.isEmpty) return Stream.value([]);
-    
+
     // Sort dates to ensure consistent filtering
     final sortedDates = List<String>.from(dates)..sort();
     final firstDate = sortedDates.first;
@@ -54,9 +56,11 @@ class MenuService {
         .where(FieldPath.documentId, isGreaterThanOrEqualTo: firstDate)
         .where(FieldPath.documentId, isLessThanOrEqualTo: lastDate)
         .snapshots()
-        .map((snap) => snap.docs
-            .map((doc) => MenuModel.fromJson(doc.data(), doc.id))
-            .toList());
+        .map(
+          (snap) => snap.docs
+              .map((doc) => MenuModel.fromJson(doc.data(), doc.id))
+              .toList(),
+        );
   }
 
   Future<void> rateMeal({
@@ -85,7 +89,10 @@ class MenuService {
         .set(rating.toJson());
   }
 
-  Stream<List<MenuRatingModel>> streamRatingsForDate(String messId, String date) {
+  Stream<List<MenuRatingModel>> streamRatingsForDate(
+    String messId,
+    String date,
+  ) {
     return _db
         .collection('messes')
         .doc(messId)
@@ -93,8 +100,10 @@ class MenuService {
         .doc(date)
         .collection('ratings')
         .snapshots()
-        .map((snap) => snap.docs
-            .map((doc) => MenuRatingModel.fromJson(doc.data(), doc.id))
-            .toList());
+        .map(
+          (snap) => snap.docs
+              .map((doc) => MenuRatingModel.fromJson(doc.data(), doc.id))
+              .toList(),
+        );
   }
 }

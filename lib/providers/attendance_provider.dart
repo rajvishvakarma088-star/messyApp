@@ -16,20 +16,38 @@ final attendanceFilterProvider = StateProvider<String>((ref) {
   return 'All';
 });
 
-final todayAttendanceProvider = StreamProvider<List<AttendanceRecordModel>>((ref) {
+final todayAttendanceProvider = StreamProvider<List<AttendanceRecordModel>>((
+  ref,
+) {
   final userProfile = ref.watch(userProfileProvider).value;
-  if (userProfile == null || userProfile.messId.isEmpty) return Stream.value([]);
-  
+  if (userProfile == null || userProfile.messId.isEmpty) {
+    return Stream.value([]);
+  }
+
   final selectedDate = ref.watch(selectedDateProvider);
   final attendanceService = ref.watch(attendanceServiceProvider);
-  return attendanceService.streamDayAttendance(userProfile.messId, selectedDate);
+  return attendanceService.streamDayAttendance(
+    userProfile.messId,
+    selectedDate,
+  );
 });
 
-// Future provider for monthly calendar markings (keyed by YYYY-MM-DD string)
-final memberMonthAttendanceProvider = FutureProvider.family<Map<String, AttendanceRecordModel>, String>((ref, monthStr) async {
-  final userProfile = ref.watch(userProfileProvider).value;
-  if (userProfile == null || userProfile.messId.isEmpty) return {};
-  
-  final attendanceService = ref.watch(attendanceServiceProvider);
-  return await attendanceService.getMemberMonthAttendance(userProfile.messId, userProfile.uid, monthStr);
-});
+// Stream provider for monthly calendar markings (keyed by YYYY-MM-DD string)
+final memberMonthAttendanceProvider =
+    StreamProvider.family<Map<String, AttendanceRecordModel>, String>((
+      ref,
+      monthStr,
+    ) {
+      final userProfile = ref.watch(userProfileProvider).value;
+      final member = ref.watch(currentMemberProvider).value;
+      if (userProfile == null || userProfile.messId.isEmpty || member == null) {
+        return Stream.value({});
+      }
+
+      final attendanceService = ref.watch(attendanceServiceProvider);
+      return attendanceService.streamMemberMonthAttendance(
+        userProfile.messId,
+        member.id,
+        monthStr,
+      );
+    });

@@ -15,7 +15,9 @@ class AttendanceSummaryBar extends ConsumerWidget {
 
     final attendance = ref.watch(todayAttendanceProvider).value ?? [];
     final members = ref.watch(messMembersProvider).value ?? [];
-    final activeMembersCount = members.where((m) => m.isActive && m.role == 'member').length;
+    final activeMembersCount = members
+        .where((m) => m.isActive && m.role == 'member')
+        .length;
     final mess = ref.watch(currentMessProvider).value;
 
     int morningAte = 0;
@@ -44,17 +46,19 @@ class AttendanceSummaryBar extends ConsumerWidget {
           Expanded(
             child: Text(
               '🌅 M: $morningAte/$activeMembersCount ate  ·  🌙 E: $eveningAte/$activeMembersCount ate',
-              style: AppTextStyles.caption(context, color: colors.yellowDark).copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: AppTextStyles.caption(
+                context,
+                color: colors.yellowDark,
+              ).copyWith(fontWeight: FontWeight.bold),
               overflow: TextOverflow.ellipsis,
             ),
           ),
           Text(
             '₹${totalRevenue.toStringAsFixed(0)} today',
-            style: AppTextStyles.caption(context, color: colors.yellowDark).copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.caption(
+              context,
+              color: colors.yellowDark,
+            ).copyWith(fontWeight: FontWeight.bold),
           ),
         ],
       ),

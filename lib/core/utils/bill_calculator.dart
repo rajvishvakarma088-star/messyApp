@@ -5,6 +5,11 @@ import '../../models/bill_model.dart';
 import 'date_utils.dart';
 
 class BillCalculator {
+  static const String statusAte = 'ate';
+  static const String leaveBoth = 'both';
+  static const String leaveMorning = 'morning';
+  static const String leaveEvening = 'evening';
+
   static BillModel calculateBill({
     required List<AttendanceRecordModel> records,
     required List<LeaveModel> approvedLeaves,
@@ -14,50 +19,67 @@ class BillCalculator {
     required String memberPlan,
     required String month, // "2025-05"
   }) {
-    // 1. Count attended meals
+    // 1. Count explicitly attended meals.
     int morningMeals = 0;
     int eveningMeals = 0;
 
     for (var rec in records) {
-      if (rec.morningStatus == 'ate') {
+      if (rec.morningStatus == statusAte) {
         morningMeals++;
       }
-      if (rec.eveningStatus == 'ate') {
+      if (rec.eveningStatus == statusAte) {
         eveningMeals++;
       }
     }
 
-    double morningAmount = morningMeals * mess.morningMealRate;
-    double eveningAmount = eveningMeals * mess.eveningMealRate;
+    final morningAmount = morningMeals * mess.morningMealRate;
+    final eveningAmount = eveningMeals * mess.eveningMealRate;
+    final attendanceAmount = morningAmount + eveningAmount;
 
-    // 2. Calculate leave deductions (savings)
+    // 2. Calculate approved leave value for the selected month.
     double leaveSavings = 0.0;
-    
-    // Filter leaves that overlap with the selected month
+
     for (var leave in approvedLeaves) {
       if (leave.status != 'approved') continue;
-      
-      // Calculate how many days of this leave fall within the target month
-      int overlapDays = AppDateUtils.getDaysOverlap(leave.fromDate, leave.toDate, month);
+
+      final overlapDays = AppDateUtils.getDaysOverlap(
+        leave.fromDate,
+        leave.toDate,
+        month,
+      );
+
       if (overlapDays > 0) {
         double dailyRate = 0.0;
-        if (leave.leaveType == 'both') {
+        if (leave.leaveType == leaveBoth) {
           dailyRate = mess.morningMealRate + mess.eveningMealRate;
-        } else if (leave.leaveType == 'morning') {
+        } else if (leave.leaveType == leaveMorning) {
           dailyRate = mess.morningMealRate;
-        } else if (leave.leaveType == 'evening') {
+        } else if (leave.leaveType == leaveEvening) {
           dailyRate = mess.eveningMealRate;
         }
         leaveSavings += overlapDays * dailyRate;
       }
     }
 
-    double planCost = memberPlan == 'half' ? mess.monthlyPlanHalf : mess.monthlyPlanFull;
-    double maintenanceCharge = mess.maintenanceCharge;
+    final planCost = memberPlan == 'half'
+        ? mess.monthlyPlanHalf
+        : mess.monthlyPlanFull;
+    final adjustedPlanCost = (planCost - leaveSavings)
+        .clamp(0.0, planCost)
+        .toDouble();
+    final maintenanceCharge = mess.maintenanceCharge;
 
-    // Total = morningMeals*morningRate + eveningMeals*eveningRate - leaveSavings + maintenance
-    double totalAmount = morningAmount + eveningAmount - leaveSavings + maintenanceCharge;
-    if (totalAmount < 0) totalAmount = 0.0;
+    // The bill charges explicit attendance usage, but never above the member's
+    // monthly plan after approved leave deductions.
+    final mealCharge =
+        (planCost > 0
+                ? attendanceAmount.clamp(0.0, adjustedPlanCost)
+                : attendanceAmount)
+            .toDouble();
+
+    final totalAmount = (mealCharge + maintenanceCharge)
+        .clamp(0.0, double.infinity)
+        .toDouble();
 
     return BillModel(
       memberId: memberId,

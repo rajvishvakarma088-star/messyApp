@@ -52,7 +52,10 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
           children: [
             // Search Bar
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16.0,
+                vertical: 12.0,
+              ),
               child: TextField(
                 controller: _searchController,
                 onChanged: (value) {
@@ -65,7 +68,10 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
                   prefixIcon: Icon(Icons.search, color: colors.text3),
                   filled: true,
                   fillColor: colors.card,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
                     borderSide: BorderSide(color: colors.cardBorder),
@@ -81,28 +87,36 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
                 ),
               ),
             ),
-            
+
             Expanded(
               child: membersAsync.when(
                 data: (membersList) {
                   // Filter out owner role (only show members)
-                  final residents = membersList.where((m) => m.role == 'member').toList();
+                  final residents = membersList
+                      .where((m) => m.role == 'member')
+                      .toList();
 
                   // Apply search filter
                   final filteredResidents = residents.where((m) {
-                    final matchName = m.name.toLowerCase().contains(_searchQuery);
+                    final matchName = m.name.toLowerCase().contains(
+                      _searchQuery,
+                    );
                     final matchPhone = m.phone.contains(_searchQuery);
                     return matchName || matchPhone;
                   }).toList();
 
-                  final activeResidents = filteredResidents.where((m) => m.isActive).toList();
-                  final inactiveResidents = filteredResidents.where((m) => !m.isActive).toList();
+                  final activeResidents = filteredResidents
+                      .where((m) => m.isActive)
+                      .toList();
+                  final inactiveResidents = filteredResidents
+                      .where((m) => !m.isActive)
+                      .toList();
 
                   return TabBarView(
                     children: [
                       // Active Tab
                       _buildMembersList(context, activeResidents),
-                      
+
                       // Inactive Tab
                       _buildMembersList(context, inactiveResidents),
                     ],
@@ -117,7 +131,9 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
         floatingActionButton: FloatingActionButton(
           backgroundColor: colors.yellow,
           foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           onPressed: () => context.go('/owner/add-member'),
           child: const Icon(Icons.person_add),
         ),
@@ -135,7 +151,10 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
           children: [
             const Text('👥', style: TextStyle(fontSize: 48)),
             const SizedBox(height: 12),
-            Text('No residents found.', style: AppTextStyles.bodyMedium(context, color: colors.text3)),
+            Text(
+              'No residents found.',
+              style: AppTextStyles.bodyMedium(context, color: colors.text3),
+            ),
           ],
         ),
       );

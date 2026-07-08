@@ -36,7 +36,7 @@ class _JoinMessScreenState extends ConsumerState<JoinMessScreen> {
   void _searchMess() async {
     final code = _codeController.text.trim();
     if (code.length < 6) return;
-    
+
     setState(() {
       _isSearching = true;
       _foundMess = null;
@@ -52,7 +52,10 @@ class _JoinMessScreenState extends ConsumerState<JoinMessScreen> {
 
       if (mess == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No mess found with this code. Check again!'), backgroundColor: Colors.red),
+          const SnackBar(
+            content: Text('No mess found with this code. Check again!'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     } catch (e) {
@@ -73,36 +76,64 @@ class _JoinMessScreenState extends ConsumerState<JoinMessScreen> {
       return;
     }
 
-    final newMember = MemberModel(
-      id: userProfile.uid,
-      name: userProfile.name,
-      phone: userProfile.phone,
-      email: userProfile.email,
-      plan: 'full', // Default to Full plan, owner can change it
-      joinDate: DateTime.now(),
-      isActive: true,
-      role: 'member',
-    );
-
     try {
       final memberService = MemberService();
-      await memberService.addMember(_foundMess!.id, newMember);
+      final existingMember = await memberService.getMemberForUser(
+        messId: _foundMess!.id,
+        uid: userProfile.uid,
+        linkedMemberId: userProfile.memberId,
+        phone: userProfile.phone,
+        email: userProfile.email,
+      );
+
+      var linkedMemberId = existingMember?.id ?? userProfile.uid;
+
+      if (existingMember == null) {
+        final newMember = MemberModel(
+          id: userProfile.uid,
+          name: userProfile.name,
+          phone: userProfile.phone,
+          email: userProfile.email,
+          plan: 'full',
+          userId: userProfile.uid,
+          joinDate: DateTime.now(),
+          isActive: true,
+          role: 'member',
+        );
+
+        await memberService.addMember(_foundMess!.id, newMember);
+      } else if (existingMember.userId != userProfile.uid) {
+        try {
+          await memberService.linkMemberToUser(
+            _foundMess!.id,
+            existingMember.id,
+            userProfile.uid,
+          );
+        } catch (_) {
+          // Firestore rules may still be outdated on first deploy.
+        }
+        linkedMemberId = existingMember.id;
+      }
 
       // Link user profile
       await ref.read(authServiceProvider).updateUserProfile(userProfile.uid, {
         'messId': _foundMess!.id,
+        'memberId': linkedMemberId,
       });
 
       // Refresh state
       ref.invalidate(userProfileProvider);
-      await ref.refresh(userProfileProvider.future);
+      await ref.read(userProfileProvider.future);
 
       if (!mounted) return;
       context.go('/member/home');
     } catch (e) {
       setState(() => _isJoining = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error joining: $e'), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text('Error joining: $e'),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
@@ -130,13 +161,19 @@ class _JoinMessScreenState extends ConsumerState<JoinMessScreen> {
                   children: [
                     Text(
                       'Enter Mess Code',
-                      style: AppTextStyles.headingMedium(context, color: colors.text),
+                      style: AppTextStyles.headingMedium(
+                        context,
+                        color: colors.text,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       'Ask your Mess Owner for the 6-character join code.',
                       textAlign: TextAlign.center,
-                      style: AppTextStyles.bodyMedium(context, color: colors.text2),
+                      style: AppTextStyles.bodyMedium(
+                        context,
+                        color: colors.text2,
+                      ),
                     ),
                     const SizedBox(height: 24),
                     AppTextField(
@@ -180,11 +217,17 @@ class _JoinMessScreenState extends ConsumerState<JoinMessScreen> {
                         Expanded(
                           child: Text(
                             _foundMess!.name,
-                            style: AppTextStyles.headingMedium(context, color: colors.text),
+                            style: AppTextStyles.headingMedium(
+                              context,
+                              color: colors.text,
+                            ),
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: colors.yellowLight,
                             borderRadius: BorderRadius.circular(8),
@@ -203,12 +246,19 @@ class _JoinMessScreenState extends ConsumerState<JoinMessScreen> {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        Icon(Icons.location_on_outlined, size: 16, color: colors.text3),
+                        Icon(
+                          Icons.location_on_outlined,
+                          size: 16,
+                          color: colors.text3,
+                        ),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             _foundMess!.address,
-                            style: AppTextStyles.bodyMedium(context, color: colors.text2),
+                            style: AppTextStyles.bodyMedium(
+                              context,
+                              color: colors.text2,
+                            ),
                           ),
                         ),
                       ],
@@ -216,11 +266,18 @@ class _JoinMessScreenState extends ConsumerState<JoinMessScreen> {
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        Icon(Icons.phone_outlined, size: 16, color: colors.text3),
+                        Icon(
+                          Icons.phone_outlined,
+                          size: 16,
+                          color: colors.text3,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           _foundMess!.ownerPhone,
-                          style: AppTextStyles.bodyMedium(context, color: colors.text2),
+                          style: AppTextStyles.bodyMedium(
+                            context,
+                            color: colors.text2,
+                          ),
                         ),
                       ],
                     ),

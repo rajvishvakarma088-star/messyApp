@@ -17,7 +17,10 @@ class AttendanceRecordModel {
     required this.markedBy,
   });
 
-  factory AttendanceRecordModel.fromJson(Map<String, dynamic> json, String documentId) {
+  factory AttendanceRecordModel.fromJson(
+    Map<String, dynamic> json,
+    String documentId,
+  ) {
     return AttendanceRecordModel(
       memberId: documentId,
       memberName: json['memberName'] ?? '',

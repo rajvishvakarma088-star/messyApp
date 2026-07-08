@@ -10,7 +10,7 @@ final messServiceProvider = Provider<MessService>((ref) {
 final currentMessProvider = FutureProvider<MessModel?>((ref) async {
   final userProfile = ref.watch(userProfileProvider).value;
   if (userProfile == null || userProfile.messId.isEmpty) return null;
-  
+
   final messService = ref.watch(messServiceProvider);
   return await messService.getMess(userProfile.messId);
 });

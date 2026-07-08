@@ -70,23 +70,29 @@ class QuickActionList extends StatelessWidget {
                         .doc(messId)
                         .collection('extra_requests')
                         .add({
-                      'memberId': memberId,
-                      'memberName': memberName,
-                      'details': details,
-                      'status': 'pending',
-                      'timestamp': FieldValue.serverTimestamp(),
-                    });
-                    
+                          'memberId': memberId,
+                          'memberName': memberName,
+                          'details': details,
+                          'status': 'pending',
+                          'timestamp': FieldValue.serverTimestamp(),
+                        });
+
                     if (context.mounted) {
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Request sent successfully!'), backgroundColor: Colors.green),
+                        const SnackBar(
+                          content: Text('Request sent successfully!'),
+                          backgroundColor: Colors.green,
+                        ),
                       );
                     }
                   } catch (e) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Failed: $e'), backgroundColor: Colors.red),
+                        SnackBar(
+                          content: Text('Failed: $e'),
+                          backgroundColor: Colors.red,
+                        ),
                       );
                     }
                   }
@@ -99,7 +105,12 @@ class QuickActionList extends StatelessWidget {
     );
   }
 
-  Widget _buildRow(BuildContext context, IconData icon, String title, VoidCallback onTap) {
+  Widget _buildRow(
+    BuildContext context,
+    IconData icon,
+    String title,
+    VoidCallback onTap,
+  ) {
     final colors = context.colors;
 
     return InkWell(
@@ -146,15 +157,40 @@ class QuickActionList extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _buildRow(context, Icons.check_circle_outline, 'Mark My Attendance', () => context.go('/member/attendance')),
+          _buildRow(
+            context,
+            Icons.check_circle_outline,
+            'Mark My Attendance',
+            () => context.go('/member/attendance'),
+          ),
           const Divider(height: 1, indent: 64),
-          _buildRow(context, Icons.event_note, 'Apply for Leave', () => context.go('/member/leave')),
+          _buildRow(
+            context,
+            Icons.event_note,
+            'Apply for Leave',
+            () => context.go('/member/leave'),
+          ),
           const Divider(height: 1, indent: 64),
-          _buildRow(context, Icons.account_balance_wallet_outlined, 'Pay Mess Bill', () => context.go('/member/bill')),
+          _buildRow(
+            context,
+            Icons.account_balance_wallet_outlined,
+            'Pay Mess Bill',
+            () => context.go('/member/bill'),
+          ),
           const Divider(height: 1, indent: 64),
-          _buildRow(context, Icons.star_outline, "Rate Today's Meal", () => context.go('/member/menu')),
+          _buildRow(
+            context,
+            Icons.star_outline,
+            "Rate Today's Meal",
+            () => context.go('/member/menu'),
+          ),
           const Divider(height: 1, indent: 64),
-          _buildRow(context, Icons.restaurant, 'Request Extra Meal', () => _showExtraMealRequest(context)),
+          _buildRow(
+            context,
+            Icons.restaurant,
+            'Request Extra Meal',
+            () => _showExtraMealRequest(context),
+          ),
         ],
       ),
     );

@@ -33,9 +33,57 @@ service cloud.firestore {
         getUserData().messId == messId;
     }
 
+    function isUserInMess(uid, messId) {
+      return exists(/databases/$(database)/documents/users/$(uid)) &&
+        get(/databases/$(database)/documents/users/$(uid)).data.messId == messId;
+    }
+
+    function isCurrentUsersMember(messId, memberId) {
+      return isAuthenticated() &&
+        isMessMember(messId) &&
+        (
+          memberId == request.auth.uid ||
+          (
+            hasProfile() &&
+            getUserData().memberId != null &&
+            getUserData().memberId == memberId
+          ) ||
+          (
+            exists(/databases/$(database)/documents/messes/$(messId)/members/$(memberId)) &&
+            get(/databases/$(database)/documents/messes/$(messId)/members/$(memberId)).data.userId == request.auth.uid
+          ) ||
+          (
+            exists(/databases/$(database)/documents/messes/$(messId)/members/$(memberId)) &&
+            getUserData().phone != null &&
+            getUserData().phone != '' &&
+            get(/databases/$(database)/documents/messes/$(messId)/members/$(memberId)).data.phone == getUserData().phone
+          ) ||
+          (
+            exists(/databases/$(database)/documents/messes/$(messId)/members/$(memberId)) &&
+            getUserData().email != null &&
+            getUserData().email != '' &&
+            get(/databases/$(database)/documents/messes/$(messId)/members/$(memberId)).data.email == getUserData().email
+          )
+        );
+    }
+
     // --- Users Collection ---
     match /users/{uid} {
       allow read, write: if isUser(uid);
+
+      match /notifications/{notificationId} {
+        allow read, update, delete: if isUser(uid);
+        allow create: if isAuthenticated() &&
+          request.resource.data.recipientId == uid &&
+          (
+            isUser(uid) ||
+            (
+              request.resource.data.senderId == request.auth.uid &&
+              isMessMember(request.resource.data.messId) &&
+              isUserInMess(uid, request.resource.data.messId)
+            )
+          );
+      }
     }
 
     // --- Messes Collection ---
@@ -50,18 +98,19 @@ service cloud.firestore {
       match /members/{memberId} {
         // Members can view the list of residents, owners have full control
         allow read: if isMessMember(messId) || isMessOwner(messId);
-        allow create, update: if isUser(memberId) || isMessOwner(messId);
+        allow create, update: if isUser(memberId) || isMessOwner(messId) || isCurrentUsersMember(messId, memberId);
         allow delete: if isMessOwner(messId);
       }
 
       // --- Attendance Subcollection ---
       match /attendance/{date} {
         allow read: if isMessMember(messId) || isMessOwner(messId);
+        allow create, update: if isMessOwner(messId);
         
         match /records/{memberId} {
           allow read: if isMessMember(messId) || isMessOwner(messId);
           // Members can mark their own attendance (if self-mark configured), owners can mark all
-          allow write: if isUser(memberId) || isMessOwner(messId);
+          allow write: if isCurrentUsersMember(messId, memberId) || isMessOwner(messId);
         }
       }
 
@@ -79,23 +128,23 @@ service cloud.firestore {
       // --- Leaves Subcollection ---
       match /leaves/{leaveId} {
         // Members can read their own leaves, owners can read all
-        allow read: if isAuthenticated() && (resource.data.memberId == request.auth.uid || isMessOwner(messId));
+        allow read: if isCurrentUsersMember(messId, resource.data.memberId) || isMessOwner(messId);
         // Members can create their own leaves
-        allow create: if isAuthenticated() && (request.resource.data.memberId == request.auth.uid || isMessOwner(messId));
-        allow update, delete: if isMessOwner(messId) || (resource.data.memberId == request.auth.uid && resource.data.status == 'pending');
+        allow create: if isCurrentUsersMember(messId, request.resource.data.memberId) || isMessOwner(messId);
+        allow update, delete: if isMessOwner(messId) || (isCurrentUsersMember(messId, resource.data.memberId) && resource.data.status == 'pending');
       }
 
       // --- Bills Subcollection ---
       match /bills/{month}/records/{memberId} {
         // Members can read their own bills, owners can read/write all
-        allow read: if isUser(memberId) || isMessOwner(messId);
+        allow read: if isCurrentUsersMember(messId, memberId) || isMessOwner(messId);
         allow write: if isMessOwner(messId);
       }
 
       // --- Extra Meal Requests ---
       match /extra_requests/{requestId} {
-        allow read: if isAuthenticated() && (resource.data.memberId == request.auth.uid || isMessOwner(messId));
-        allow create: if isAuthenticated() && (request.resource.data.memberId == request.auth.uid || isMessOwner(messId));
+        allow read: if isCurrentUsersMember(messId, resource.data.memberId) || isMessOwner(messId);
+        allow create: if isCurrentUsersMember(messId, request.resource.data.memberId) || isMessOwner(messId);
         allow update, delete: if isMessOwner(messId);
       }
     }

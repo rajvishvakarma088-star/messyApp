@@ -29,11 +29,13 @@ class MenuDayCard extends StatelessWidget {
     final date = AppDateUtils.parseDbDate(dateStr);
     final today = DateTime.now();
     final todayStr = AppDateUtils.formatDateForDb(today);
-    final tomorrowStr = AppDateUtils.formatDateForDb(today.add(const Duration(days: 1)));
+    final tomorrowStr = AppDateUtils.formatDateForDb(
+      today.add(const Duration(days: 1)),
+    );
 
     String dayLabel = DateFormat('EEEE').format(date);
     String formattedDate = AppDateUtils.formatDisplayDate(date);
-    
+
     String badgeText = 'Upcoming';
     Color badgeBg = colors.cardBorder;
     Color badgeTextCol = colors.text2;
@@ -108,25 +110,35 @@ class MenuDayCard extends StatelessWidget {
                   children: [
                     Text(
                       dayLabel,
-                      style: AppTextStyles.headingSmall(context, color: colors.text),
+                      style: AppTextStyles.headingSmall(
+                        context,
+                        color: colors.text,
+                      ),
                     ),
                     Text(
                       formattedDate,
-                      style: AppTextStyles.caption(context, color: colors.text3),
+                      style: AppTextStyles.caption(
+                        context,
+                        color: colors.text3,
+                      ),
                     ),
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: badgeBg,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     badgeText,
-                    style: AppTextStyles.caption(context, color: badgeTextCol).copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: AppTextStyles.caption(
+                      context,
+                      color: badgeTextCol,
+                    ).copyWith(fontWeight: FontWeight.bold),
                   ),
                 ),
               ],

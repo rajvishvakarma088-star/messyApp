@@ -9,12 +9,7 @@ class TodayMealRow extends StatelessWidget {
   final AttendanceRecordModel? attendance;
   final VoidCallback? onRateTap;
 
-  const TodayMealRow({
-    super.key,
-    this.menu,
-    this.attendance,
-    this.onRateTap,
-  });
+  const TodayMealRow({super.key, this.menu, this.attendance, this.onRateTap});
 
   Widget _buildStatusBadge(BuildContext context, String status, String time) {
     final colors = context.colors;
@@ -44,9 +39,10 @@ class TodayMealRow extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: AppTextStyles.caption(context, color: text).copyWith(
-          fontWeight: FontWeight.bold,
-        ),
+        style: AppTextStyles.caption(
+          context,
+          color: text,
+        ).copyWith(fontWeight: FontWeight.bold),
       ),
     );
   }
@@ -55,9 +51,14 @@ class TodayMealRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    final morningLabel = menu?.morningLabel.isNotEmpty == true ? menu!.morningLabel : 'Aloo Paratha + Chai';
-    final eveningLabel = menu?.eveningLabel.isNotEmpty == true ? menu!.eveningLabel : 'Dal Makhani + Roti';
-    final eveningTime = menu?.eveningTime ?? '8:00 PM';
+    final morningLabel = menu?.morningLabel.isNotEmpty == true
+        ? menu!.morningLabel
+        : 'Menu not set';
+    final eveningLabel = menu?.eveningLabel.isNotEmpty == true
+        ? menu!.eveningLabel
+        : 'Menu not set';
+    final morningTime = 'Morning';
+    final eveningTime = menu?.eveningTime ?? 'Evening';
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -74,15 +75,19 @@ class TodayMealRow extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Aaj ka Khana 🍽️', style: AppTextStyles.headingSmall(context, color: colors.text)),
+              Text(
+                'Aaj ka Khana 🍽️',
+                style: AppTextStyles.headingSmall(context, color: colors.text),
+              ),
               if (onRateTap != null)
                 GestureDetector(
                   onTap: onRateTap,
                   child: Text(
                     'Rate Meal',
-                    style: AppTextStyles.caption(context, color: colors.yellowDark).copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: AppTextStyles.caption(
+                      context,
+                      color: colors.yellowDark,
+                    ).copyWith(fontWeight: FontWeight.bold),
                   ),
                 ),
             ],
@@ -97,12 +102,28 @@ class TodayMealRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Breakfast', style: AppTextStyles.caption(context, color: colors.text3)),
-                    Text(morningLabel, style: AppTextStyles.bodyLarge(context, color: colors.text)),
+                    Text(
+                      'Breakfast',
+                      style: AppTextStyles.caption(
+                        context,
+                        color: colors.text3,
+                      ),
+                    ),
+                    Text(
+                      morningLabel,
+                      style: AppTextStyles.bodyLarge(
+                        context,
+                        color: colors.text,
+                      ),
+                    ),
                   ],
                 ),
               ),
-              _buildStatusBadge(context, attendance?.morningStatus ?? 'pending', '7:30 AM'),
+              _buildStatusBadge(
+                context,
+                attendance?.morningStatus ?? 'pending',
+                morningTime,
+              ),
             ],
           ),
           const Padding(
@@ -118,12 +139,28 @@ class TodayMealRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Dinner', style: AppTextStyles.caption(context, color: colors.text3)),
-                    Text(eveningLabel, style: AppTextStyles.bodyLarge(context, color: colors.text)),
+                    Text(
+                      'Dinner',
+                      style: AppTextStyles.caption(
+                        context,
+                        color: colors.text3,
+                      ),
+                    ),
+                    Text(
+                      eveningLabel,
+                      style: AppTextStyles.bodyLarge(
+                        context,
+                        color: colors.text,
+                      ),
+                    ),
                   ],
                 ),
               ),
-              _buildStatusBadge(context, attendance?.eveningStatus ?? 'pending', eveningTime),
+              _buildStatusBadge(
+                context,
+                attendance?.eveningStatus ?? 'pending',
+                eveningTime,
+              ),
             ],
           ),
         ],

@@ -41,9 +41,10 @@ class AttendanceFilterRow extends ConsumerWidget {
               ),
               child: Text(
                 filter,
-                style: AppTextStyles.caption(context, color: isSelected ? colors.bg : colors.text2).copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTextStyles.caption(
+                  context,
+                  color: isSelected ? colors.bg : colors.text2,
+                ).copyWith(fontWeight: FontWeight.bold),
               ),
             ),
           );
