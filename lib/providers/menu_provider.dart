@@ -10,8 +10,9 @@ final menuServiceProvider = Provider<MenuService>((ref) {
 
 final todayMenuProvider = StreamProvider<MenuModel?>((ref) {
   final userProfile = ref.watch(userProfileProvider).value;
-  if (userProfile == null || userProfile.messId.isEmpty)
+  if (userProfile == null || userProfile.messId.isEmpty) {
     return Stream.value(null);
+  }
 
   final todayStr = AppDateUtils.formatDateForDb(DateTime.now());
   return ref
@@ -21,8 +22,9 @@ final todayMenuProvider = StreamProvider<MenuModel?>((ref) {
 
 final weeklyMenuProvider = StreamProvider<List<MenuModel>>((ref) {
   final userProfile = ref.watch(userProfileProvider).value;
-  if (userProfile == null || userProfile.messId.isEmpty)
+  if (userProfile == null || userProfile.messId.isEmpty) {
     return Stream.value([]);
+  }
 
   // Get range: 2 days before, today, 4 days after
   final dates = AppDateUtils.getRecentDatesRange(

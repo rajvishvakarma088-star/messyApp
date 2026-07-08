@@ -53,7 +53,7 @@ class MenuDayCard extends StatelessWidget {
       badgeTextCol = colors.orange;
     } else if (date.isBefore(DateTime(today.year, today.month, today.day))) {
       badgeText = 'Past';
-      badgeBg = colors.text3.withOpacity(0.1);
+      badgeBg = colors.text3.withValues(alpha: 0.1);
       badgeTextCol = colors.text3;
       opacity = 0.7; // Faint opacity for past days as requested
     }

@@ -36,9 +36,9 @@ class AttendanceSummaryBar extends ConsumerWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: colors.yellowLight.withOpacity(0.4),
+        color: colors.yellowLight.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.yellow.withOpacity(0.3)),
+        border: Border.all(color: colors.yellow.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -51,7 +51,7 @@ class BillHeroCard extends StatelessWidget {
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white.withOpacity(0.85),
+                  color: Colors.white.withValues(alpha: 0.85),
                 ),
               ),
               Container(
@@ -89,7 +89,7 @@ class BillHeroCard extends StatelessWidget {
             style: GoogleFonts.plusJakartaSans(
               fontSize: 12,
               fontWeight: FontWeight.w500,
-              color: Colors.white.withOpacity(0.85),
+              color: Colors.white.withValues(alpha: 0.85),
             ),
           ),
           const SizedBox(height: 16),
@@ -136,7 +136,7 @@ class BillHeroCard extends StatelessWidget {
           label,
           style: GoogleFonts.plusJakartaSans(
             fontSize: 10,
-            color: Colors.white.withOpacity(0.7),
+            color: Colors.white.withValues(alpha: 0.7),
             fontWeight: FontWeight.bold,
           ),
         ),

@@ -214,10 +214,8 @@ class LeaveService {
       final recRef = _db
           .collection('messes')
           .doc(messId)
-          .collection('attendance')
-          .doc(date)
-          .collection('records')
-          .doc(leave.memberId);
+          .collection('attendance_records')
+          .doc('${leave.memberId}_$date');
 
       final recSnap = await recRef.get();
       final markMorning =
@@ -249,8 +247,11 @@ class LeaveService {
           markedAt: DateTime.now(),
           markedBy: reviewerId,
         );
+        final month = date.substring(0, 7); // Extract YYYY-MM
         batch.set(recRef, {
           ...newRecord.toJson(),
+          'date': date,
+          'month': month,
           'markedAt': FieldValue.serverTimestamp(),
         });
       }

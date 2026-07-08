@@ -9,8 +9,9 @@ final memberServiceProvider = Provider<MemberService>((ref) {
 
 final messMembersProvider = StreamProvider<List<MemberModel>>((ref) {
   final userProfile = ref.watch(userProfileProvider).value;
-  if (userProfile == null || userProfile.messId.isEmpty)
+  if (userProfile == null || userProfile.messId.isEmpty) {
     return Stream.value([]);
+  }
 
   final memberService = ref.watch(memberServiceProvider);
   return memberService.streamMembers(userProfile.messId);

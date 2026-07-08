@@ -33,6 +33,7 @@ class _MemberDetailScreenState extends ConsumerState<MemberDetailScreen> {
         !member.isActive,
       );
       ref.invalidate(messMembersProvider);
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Status updated successfully!'),
@@ -40,6 +41,7 @@ class _MemberDetailScreenState extends ConsumerState<MemberDetailScreen> {
         ),
       );
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed: $e'), backgroundColor: Colors.red),
       );
@@ -54,6 +56,7 @@ class _MemberDetailScreenState extends ConsumerState<MemberDetailScreen> {
     try {
       await memberService.updateMember(messId, member.id, {'plan': newPlan});
       ref.invalidate(messMembersProvider);
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Plan updated successfully!'),
@@ -61,6 +64,7 @@ class _MemberDetailScreenState extends ConsumerState<MemberDetailScreen> {
         ),
       );
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed: $e'), backgroundColor: Colors.red),
       );

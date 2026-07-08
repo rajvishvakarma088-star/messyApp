@@ -267,8 +267,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (userProfile.messId.isEmpty) {
         if (path == '/create-mess' ||
             path == '/join-mess' ||
-            path == '/register')
+            path == '/register') {
           return null;
+        }
         return userProfile.role == 'owner' ? '/create-mess' : '/join-mess';
       }
 

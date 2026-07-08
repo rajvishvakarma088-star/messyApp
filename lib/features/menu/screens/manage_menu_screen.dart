@@ -104,6 +104,7 @@ class _ManageMenuScreenState extends ConsumerState<ManageMenuScreen> {
         _eveningController.text = menu.eveningItems.join(', ');
         _morningLabelController.text = menu.morningLabel;
         _eveningLabelController.text = menu.eveningLabel;
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text("Copied yesterday's menu!"),
@@ -111,6 +112,7 @@ class _ManageMenuScreenState extends ConsumerState<ManageMenuScreen> {
           ),
         );
       } else {
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text("Yesterday's menu wasn't found."),
@@ -119,6 +121,7 @@ class _ManageMenuScreenState extends ConsumerState<ManageMenuScreen> {
         );
       }
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Failed to copy: $e"),
@@ -164,7 +167,7 @@ class _ManageMenuScreenState extends ConsumerState<ManageMenuScreen> {
       ref.invalidate(weeklyMenuProvider);
       ref.invalidate(todayMenuProvider);
 
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Menu saved successfully!'),
@@ -173,7 +176,7 @@ class _ManageMenuScreenState extends ConsumerState<ManageMenuScreen> {
         );
       }
     } catch (e) {
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to save menu: $e'),

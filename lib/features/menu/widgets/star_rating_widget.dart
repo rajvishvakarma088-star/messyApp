@@ -31,7 +31,7 @@ class StarRatingWidget extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 2.0),
             child: Icon(
               isFilled ? Icons.star : Icons.star_border,
-              color: isFilled ? colors.yellow : colors.text3.withOpacity(0.4),
+              color: isFilled ? colors.yellow : colors.text3.withValues(alpha: 0.4),
               size: starSize,
             ),
           ),

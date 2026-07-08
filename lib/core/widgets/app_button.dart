@@ -107,7 +107,7 @@ class AppButton extends StatelessWidget {
       style: ElevatedButton.styleFrom(
         backgroundColor: btnColor,
         foregroundColor: txtColor,
-        disabledBackgroundColor: btnColor.withOpacity(0.6),
+        disabledBackgroundColor: btnColor.withValues(alpha: 0.6),
         minimumSize: Size(double.infinity, height),
         elevation: 0,
         shape: RoundedRectangleBorder(

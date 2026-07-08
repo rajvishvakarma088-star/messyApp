@@ -51,6 +51,7 @@ class _JoinMessScreenState extends ConsumerState<JoinMessScreen> {
       });
 
       if (mess == null) {
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('No mess found with this code. Check again!'),
@@ -60,6 +61,7 @@ class _JoinMessScreenState extends ConsumerState<JoinMessScreen> {
       }
     } catch (e) {
       setState(() => _isSearching = false);
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
       );

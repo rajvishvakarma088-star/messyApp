@@ -71,7 +71,7 @@ class _AllBillsScreenState extends ConsumerState<AllBillsScreen> {
 
       ref.invalidate(allBillsForMonthProvider);
 
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -82,7 +82,7 @@ class _AllBillsScreenState extends ConsumerState<AllBillsScreen> {
         );
       }
     } catch (e) {
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Generation failed: $e'),
@@ -347,7 +347,7 @@ class _AllBillsScreenState extends ConsumerState<AllBillsScreen> {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: badgeColor.withOpacity(0.12),
+                            color: badgeColor.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(

@@ -144,7 +144,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   decoration: BoxDecoration(
                     color: _currentPage == index
                         ? colors.yellow
-                        : colors.text3.withOpacity(0.3),
+                        : colors.text3.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),

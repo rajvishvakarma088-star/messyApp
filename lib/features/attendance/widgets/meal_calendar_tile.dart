@@ -21,33 +21,33 @@ class MealCalendarTile extends StatelessWidget {
 
     // Check if future date
     if (date.isAfter(DateTime(today.year, today.month, today.day))) {
-      return colors.text3.withOpacity(0.12);
+      return colors.text3.withValues(alpha: 0.12);
     }
 
     if (record == null) {
-      return colors.text3.withOpacity(0.12);
+      return colors.text3.withValues(alpha: 0.12);
     }
 
     final morning = record!.morningStatus;
     final evening = record!.eveningStatus;
 
     if (morning == 'leave' || evening == 'leave') {
-      return colors.orange.withOpacity(0.8);
+      return colors.orange.withValues(alpha: 0.8);
     }
 
     if (morning == 'ate' && evening == 'ate') {
-      return colors.green.withOpacity(0.8);
+      return colors.green.withValues(alpha: 0.8);
     }
 
     if (morning == 'skip' && evening == 'skip') {
-      return colors.red.withOpacity(0.8);
+      return colors.red.withValues(alpha: 0.8);
     }
 
     if (morning == 'ate' || evening == 'ate') {
-      return colors.yellow.withOpacity(0.8);
+      return colors.yellow.withValues(alpha: 0.8);
     }
 
-    return colors.text3.withOpacity(0.2); // Pending/Unmarked
+    return colors.text3.withValues(alpha: 0.2); // Pending/Unmarked
   }
 
   Color _getTextColor(BuildContext context, Color cellColor) {
@@ -58,7 +58,7 @@ class MealCalendarTile extends StatelessWidget {
       return colors.text3;
     }
     // High contrast for white text on colored backgrounds
-    if (cellColor == colors.text3.withOpacity(0.12)) {
+    if (cellColor == colors.text3.withValues(alpha: 0.12)) {
       return colors.text;
     }
     return Colors.white;

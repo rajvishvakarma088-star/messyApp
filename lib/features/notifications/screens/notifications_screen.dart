@@ -101,7 +101,7 @@ class NotificationsScreen extends ConsumerWidget {
                   side: BorderSide(
                     color: notification.isRead
                         ? colors.cardBorder
-                        : iconColor.withOpacity(0.32),
+                        : iconColor.withValues(alpha: 0.32),
                   ),
                 ),
                 child: InkWell(
@@ -125,7 +125,7 @@ class NotificationsScreen extends ConsumerWidget {
                           width: 38,
                           height: 38,
                           decoration: BoxDecoration(
-                            color: iconColor.withOpacity(0.10),
+                            color: iconColor.withValues(alpha: 0.10),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Icon(

@@ -84,6 +84,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       );
     } catch (e) {
       setState(() => _isLoading = false);
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
       );
@@ -106,6 +107,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _handlePostAuth(creds.user);
     } catch (e) {
       setState(() => _isLoading = false);
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Invalid OTP: $e'), backgroundColor: Colors.red),
       );
@@ -126,6 +128,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _handlePostAuth(creds.user);
     } catch (e) {
       setState(() => _isLoading = false);
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Login failed: $e'),
@@ -149,6 +152,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _handlePostAuth(creds.user);
     } catch (e) {
       setState(() => _isLoading = false);
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Sign up failed: $e'),

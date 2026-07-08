@@ -22,7 +22,7 @@ class AttendanceRecordModel {
     String documentId,
   ) {
     return AttendanceRecordModel(
-      memberId: documentId,
+      memberId: json['memberId'] ?? (documentId.contains('_') ? documentId.split('_').first : documentId),
       memberName: json['memberName'] ?? '',
       morningStatus: json['morningStatus'] ?? 'pending',
       eveningStatus: json['eveningStatus'] ?? 'pending',
@@ -33,6 +33,7 @@ class AttendanceRecordModel {
 
   Map<String, dynamic> toJson() {
     return {
+      'memberId': memberId,
       'memberName': memberName,
       'morningStatus': morningStatus,
       'eveningStatus': eveningStatus,

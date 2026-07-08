@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
-import '../core/utils/date_utils.dart';
 import '../models/attendance_record_model.dart';
 
 class AttendanceService {
@@ -38,17 +37,11 @@ class AttendanceService {
     final docRef = _db
         .collection('messes')
         .doc(messId)
-        .collection('attendance')
-        .doc(date)
-        .collection('records')
-        .doc(memberId);
-
-    await docRef.parent.parent?.set({
-      'date': date,
-      'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+        .collection('attendance_records')
+        .doc('${memberId}_$date');
 
     final docSnap = await docRef.get();
+    final month = date.substring(0, 7); // Extract YYYY-MM
 
     if (docSnap.exists) {
       final updateData = {
@@ -59,7 +52,10 @@ class AttendanceService {
       await docRef.update(updateData);
     } else {
       await docRef.set({
+        'memberId': memberId,
         'memberName': memberName,
+        'date': date,
+        'month': month,
         'morningStatus': meal == 'morning' ? status : 'pending',
         'eveningStatus': meal == 'evening' ? status : 'pending',
         'markedAt': FieldValue.serverTimestamp(),
@@ -74,16 +70,7 @@ class AttendanceService {
     required Map<String, AttendanceRecordModel> records,
   }) async {
     final batch = _db.batch();
-    final dateRef = _db
-        .collection('messes')
-        .doc(messId)
-        .collection('attendance')
-        .doc(date);
-
-    batch.set(dateRef, {
-      'date': date,
-      'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+    final month = date.substring(0, 7); // Extract YYYY-MM
 
     for (var entry in records.entries) {
       _validateAttendanceInput('morning', entry.value.morningStatus);
@@ -92,12 +79,16 @@ class AttendanceService {
       final docRef = _db
           .collection('messes')
           .doc(messId)
-          .collection('attendance')
-          .doc(date)
-          .collection('records')
-          .doc(entry.key);
+          .collection('attendance_records')
+          .doc('${entry.key}_$date');
+
+      final data = entry.value.toJson();
+      data['memberId'] = entry.key;
+      data['date'] = date;
+      data['month'] = month;
+
       batch.set(docRef, {
-        ...entry.value.toJson(),
+        ...data,
         'markedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     }
@@ -111,9 +102,8 @@ class AttendanceService {
     return _db
         .collection('messes')
         .doc(messId)
-        .collection('attendance')
-        .doc(date)
-        .collection('records')
+        .collection('attendance_records')
+        .where('date', isEqualTo: date)
         .snapshots()
         .map(
           (snap) => snap.docs
@@ -129,24 +119,19 @@ class AttendanceService {
   ) async {
     final Map<String, AttendanceRecordModel> results = {};
     try {
-      final days = AppDateUtils.getDaysInMonth(month);
+      final snap = await _db
+          .collection('messes')
+          .doc(messId)
+          .collection('attendance_records')
+          .where('memberId', isEqualTo: memberId)
+          .where('month', isEqualTo: month)
+          .get();
 
-      for (final day in days) {
-        final date = AppDateUtils.formatDateForDb(day);
-        final recordDoc = await _db
-            .collection('messes')
-            .doc(messId)
-            .collection('attendance')
-            .doc(date)
-            .collection('records')
-            .doc(memberId)
-            .get();
-
-        if (recordDoc.exists && recordDoc.data() != null) {
-          results[date] = AttendanceRecordModel.fromJson(
-            recordDoc.data()!,
-            recordDoc.id,
-          );
+      for (var doc in snap.docs) {
+        final data = doc.data();
+        final date = data['date'] as String? ?? '';
+        if (date.isNotEmpty) {
+          results[date] = AttendanceRecordModel.fromJson(data, doc.id);
         }
       }
     } catch (e, st) {
@@ -160,58 +145,23 @@ class AttendanceService {
     String memberId,
     String month,
   ) {
-    final controller = StreamController<Map<String, AttendanceRecordModel>>();
-    final records = <String, AttendanceRecordModel>{};
-    final subscriptions =
-        <StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>>[];
-    final initializedDates = <String>{};
-    final days = AppDateUtils.getDaysInMonth(month);
-
-    void emitIfReady() {
-      if (!controller.isClosed && initializedDates.length >= days.length) {
-        controller.add(Map.unmodifiable(records));
-      }
-    }
-
-    for (final day in days) {
-      final date = AppDateUtils.formatDateForDb(day);
-      final sub = _db
-          .collection('messes')
-          .doc(messId)
-          .collection('attendance')
-          .doc(date)
-          .collection('records')
-          .doc(memberId)
-          .snapshots()
-          .listen(
-            (doc) {
-              initializedDates.add(date);
-              if (doc.exists && doc.data() != null) {
-                records[date] = AttendanceRecordModel.fromJson(
-                  doc.data()!,
-                  doc.id,
-                );
-              } else {
-                records.remove(date);
-              }
-              emitIfReady();
-            },
-            onError: (Object error, StackTrace stackTrace) {
-              if (!controller.isClosed) {
-                controller.addError(error, stackTrace);
-              }
-            },
-          );
-
-      subscriptions.add(sub);
-    }
-
-    controller.onCancel = () async {
-      for (final sub in subscriptions) {
-        await sub.cancel();
-      }
-    };
-
-    return controller.stream;
+    return _db
+        .collection('messes')
+        .doc(messId)
+        .collection('attendance_records')
+        .where('memberId', isEqualTo: memberId)
+        .where('month', isEqualTo: month)
+        .snapshots()
+        .map((snap) {
+          final Map<String, AttendanceRecordModel> results = {};
+          for (var doc in snap.docs) {
+            final data = doc.data();
+            final date = data['date'] as String? ?? '';
+            if (date.isNotEmpty) {
+              results[date] = AttendanceRecordModel.fromJson(data, doc.id);
+            }
+          }
+          return results;
+        });
   }
 }

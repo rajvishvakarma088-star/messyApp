@@ -54,7 +54,7 @@ class MemberAttendanceRow extends StatelessWidget {
         decoration: BoxDecoration(
           color: colors.orangeLight,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: colors.orange.withOpacity(0.3)),
+          border: Border.all(color: colors.orange.withValues(alpha: 0.3)),
         ),
         child: Text(
           '🏖️ Leave',

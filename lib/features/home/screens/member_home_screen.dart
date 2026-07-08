@@ -235,7 +235,7 @@ class MemberHomeScreen extends ConsumerWidget {
                     padding: EdgeInsets.symmetric(horizontal: 16.0),
                     child: LoadingShimmer(width: double.infinity, height: 130),
                   ),
-                  error: (_, __) => TodayMealRow(attendance: myAttendance),
+                  error: (_, _) => TodayMealRow(attendance: myAttendance),
                 ),
 
                 const SizedBox(height: 20),

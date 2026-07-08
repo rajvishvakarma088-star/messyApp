@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import '../models/mess_model.dart';
 
 class MessService {
@@ -19,7 +20,7 @@ class MessService {
         return MessModel.fromJson(doc.data()!, doc.id);
       }
     } catch (e) {
-      print('Error getting mess: $e');
+      debugPrint('Error getting mess: $e');
     }
     return null;
   }
@@ -37,7 +38,7 @@ class MessService {
         return MessModel.fromJson(doc.data(), doc.id);
       }
     } catch (e) {
-      print('Error finding mess by join code: $e');
+      debugPrint('Error finding mess by join code: $e');
     }
     return null;
   }

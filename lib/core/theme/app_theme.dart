@@ -178,19 +178,19 @@ class AppTheme {
     orangeLight: const Color(0xFFFFF0E4),
     shadow: [
       BoxShadow(
-        color: const Color(0xFFFC8019).withOpacity(0.10),
+        color: const Color(0xFFFC8019).withValues(alpha: 0.10),
         offset: const Offset(0, 8),
         blurRadius: 24,
       ),
       BoxShadow(
-        color: Colors.black.withOpacity(0.05),
+        color: Colors.black.withValues(alpha: 0.05),
         offset: const Offset(0, 2),
         blurRadius: 8,
       ),
     ],
     shadowSm: [
       BoxShadow(
-        color: Colors.black.withOpacity(0.08),
+        color: Colors.black.withValues(alpha: 0.08),
         offset: const Offset(0, 4),
         blurRadius: 14,
       ),
@@ -223,14 +223,14 @@ class AppTheme {
     orangeLight: const Color(0x24FF9F43),
     shadow: [
       BoxShadow(
-        color: Colors.black.withOpacity(0.5),
+        color: Colors.black.withValues(alpha: 0.5),
         offset: const Offset(0, 4),
         blurRadius: 24,
       ),
     ],
     shadowSm: [
       BoxShadow(
-        color: Colors.black.withOpacity(0.4),
+        color: Colors.black.withValues(alpha: 0.4),
         offset: const Offset(0, 2),
         blurRadius: 10,
       ),

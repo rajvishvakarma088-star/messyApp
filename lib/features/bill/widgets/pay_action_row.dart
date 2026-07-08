@@ -117,7 +117,7 @@ class PayActionRow extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: colors.greenLight,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: colors.green.withOpacity(0.3)),
+                    border: Border.all(color: colors.green.withValues(alpha: 0.3)),
                   ),
                   alignment: Alignment.center,
                   child: Icon(Icons.share, color: colors.greenDark),

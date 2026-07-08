@@ -72,7 +72,7 @@ class _DateScrollerState extends ConsumerState<DateScroller> {
                 color: isSelected
                     ? colors.yellow
                     : (isToday
-                          ? colors.yellowLight.withOpacity(0.5)
+                          ? colors.yellowLight.withValues(alpha: 0.5)
                           : colors.card),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
