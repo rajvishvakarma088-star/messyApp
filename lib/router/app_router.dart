@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:google_fonts/google_fonts.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+import '../core/utils/date_utils.dart';
+import '../providers/mess_provider.dart';
+import '../providers/attendance_provider.dart';
+import '../models/attendance_record_model.dart';
+import '../features/attendance/screens/attendance_scanner_screen.dart';
 import '../providers/auth_provider.dart';
 import '../features/auth/screens/splash_screen.dart';
 import '../features/auth/screens/onboarding_screen.dart';
@@ -30,32 +36,37 @@ import '../features/notifications/screens/notifications_screen.dart';
 import '../core/theme/app_theme.dart';
 
 // Shell scaffolding widgets for persistent bottom navigation
-class MemberShell extends StatelessWidget {
+class MemberShell extends ConsumerWidget {
   final Widget child;
   const MemberShell({super.key, required this.child});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final currentPath = GoRouterState.of(context).uri.path;
 
     int getIndex() {
       if (currentPath.contains('/member/attendance')) return 1;
-      if (currentPath.contains('/member/menu')) return 2;
       if (currentPath.contains('/member/bill')) return 3;
       if (currentPath.contains('/member/leave')) return 4;
       return 0;
     }
 
     void navigate(int index) {
+      if (index == 2) {
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (context) => const MemberQrBottomSheet(),
+        );
+        return;
+      }
       switch (index) {
         case 0:
           context.go('/member/home');
           break;
         case 1:
           context.go('/member/attendance');
-          break;
-        case 2:
-          context.go('/member/menu');
           break;
         case 3:
           context.go('/member/bill');
@@ -83,9 +94,9 @@ class MemberShell extends StatelessWidget {
             label: 'Attendance',
           ),
           NavigationDestination(
-            icon: Icon(Icons.restaurant_menu),
-            selectedIcon: Icon(Icons.restaurant),
-            label: 'Menu',
+            icon: Icon(Icons.qr_code_scanner),
+            selectedIcon: Icon(Icons.qr_code_scanner),
+            label: 'Scan',
           ),
           NavigationDestination(
             icon: Icon(Icons.receipt_long_outlined),
@@ -103,32 +114,37 @@ class MemberShell extends StatelessWidget {
   }
 }
 
-class OwnerShell extends StatelessWidget {
+class OwnerShell extends ConsumerWidget {
   final Widget child;
   const OwnerShell({super.key, required this.child});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final currentPath = GoRouterState.of(context).uri.path;
 
     int getIndex() {
       if (currentPath.contains('/owner/attendance')) return 1;
-      if (currentPath.contains('/owner/menu')) return 2;
       if (currentPath.contains('/owner/members')) return 3;
       if (currentPath.contains('/owner/bills')) return 4;
       return 0;
     }
 
     void navigate(int index) {
+      if (index == 2) {
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (context) => const OwnerQrBottomSheet(),
+        );
+        return;
+      }
       switch (index) {
         case 0:
           context.go('/owner/home');
           break;
         case 1:
           context.go('/owner/attendance');
-          break;
-        case 2:
-          context.go('/owner/menu');
           break;
         case 3:
           context.go('/owner/members');
@@ -156,9 +172,9 @@ class OwnerShell extends StatelessWidget {
             label: 'Mark',
           ),
           NavigationDestination(
-            icon: Icon(Icons.restaurant_menu),
-            selectedIcon: Icon(Icons.restaurant),
-            label: 'Menu',
+            icon: Icon(Icons.qr_code),
+            selectedIcon: Icon(Icons.qr_code),
+            label: 'QR Code',
           ),
           NavigationDestination(
             icon: Icon(Icons.group_outlined),
@@ -396,3 +412,517 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+class MemberQrBottomSheet extends ConsumerWidget {
+  const MemberQrBottomSheet({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final userProfileAsync = ref.watch(userProfileProvider);
+    final currentMemberAsync = ref.watch(currentMemberProvider);
+    final attendanceRecords = ref.watch(todayAttendanceProvider).value ?? [];
+    final messAsync = ref.watch(currentMessProvider);
+
+    const retroBg = Color(0xFFF8F2E5);
+    const retroSurface = Color(0xFFFFFDF8);
+    const retroSurface2 = Color(0xFFF1E7D4);
+    const retroGold = Color(0xFFD68B23);
+    const retroChili = Color(0xFFC2492F);
+    const retroLeaf = Color(0xFF5C7A3E);
+    const retroCream = Color(0xFF2B2013);
+    const retroMuted = Color(0xFF8A7A62);
+    const retroFaint = Color(0xFFAE9C81);
+
+    if (userProfileAsync.isLoading ||
+        currentMemberAsync.isLoading ||
+        messAsync.isLoading) {
+      return Container(
+        height: 300,
+        decoration: const BoxDecoration(
+          color: retroBg,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        ),
+        child: const Center(child: CircularProgressIndicator(color: retroGold)),
+      );
+    }
+
+    final user = userProfileAsync.value;
+    final member = currentMemberAsync.value;
+    final mess = messAsync.value;
+
+    if (user == null || mess == null) {
+      return Container(
+        height: 300,
+        decoration: const BoxDecoration(
+          color: retroBg,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        ),
+        padding: const EdgeInsets.all(24),
+        alignment: Alignment.center,
+        child: Text(
+          'No active mess data found.',
+          style: GoogleFonts.plusJakartaSans(color: retroCream),
+        ),
+      );
+    }
+
+    final memberId = member?.id ?? user.uid;
+    final memberName = member?.name ?? user.name;
+
+    final myAttendance = attendanceRecords.firstWhere(
+      (rec) => rec.memberId == memberId,
+      orElse: () => AttendanceRecordModel(
+        memberId: memberId,
+        memberName: memberName,
+        morningStatus: 'pending',
+        eveningStatus: 'pending',
+        markedBy: '',
+      ),
+    );
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: retroBg,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      ),
+      padding: EdgeInsets.only(
+        left: 24,
+        right: 24,
+        top: 16,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 28,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 44,
+            height: 5,
+            decoration: BoxDecoration(
+              color: const Color(0x262B2013),
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: retroSurface,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: const Color(0x172B2013), width: 1.5),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x0F2B2013),
+                  blurRadius: 16,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: retroSurface2,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.qr_code_scanner,
+                        color: retroGold,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'QR Attendance Check-In 📲',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: retroCream,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Scan the owner\'s QR code to check in for today\'s meals.',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              color: retroMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildAttendanceStatusPill(
+                        '🌅 Morning Meal',
+                        myAttendance.morningStatus,
+                        retroLeaf,
+                        retroChili,
+                        retroGold,
+                        retroMuted,
+                        retroFaint,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _buildAttendanceStatusPill(
+                        '🌙 Evening Meal',
+                        myAttendance.eveningStatus,
+                        retroLeaf,
+                        retroChili,
+                        retroGold,
+                        retroMuted,
+                        retroFaint,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: retroGold,
+                      foregroundColor: const Color(0xFF2A1B08),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    icon: const Icon(Icons.camera_alt_outlined, size: 20),
+                    label: Text(
+                      'Open QR Scanner',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                    onPressed: () {
+                      Navigator.pop(context);
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const AttendanceScannerScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAttendanceStatusPill(
+    String mealName,
+    String status,
+    Color leaf,
+    Color chili,
+    Color gold,
+    Color muted,
+    Color faint,
+  ) {
+    Color statusColor;
+    IconData statusIcon;
+    String statusLabel;
+
+    switch (status) {
+      case 'ate':
+        statusColor = leaf;
+        statusIcon = Icons.check_circle_outline;
+        statusLabel = 'Ate';
+        break;
+      case 'skip':
+        statusColor = chili;
+        statusIcon = Icons.cancel_outlined;
+        statusLabel = 'Skipped';
+        break;
+      case 'leave':
+        statusColor = gold;
+        statusIcon = Icons.time_to_leave;
+        statusLabel = 'On Leave';
+        break;
+      default:
+        statusColor = muted;
+        statusIcon = Icons.pending_outlined;
+        statusLabel = 'Pending';
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: statusColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: statusColor.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(statusIcon, color: statusColor, size: 16),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  mealName,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 10,
+                    color: faint,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Text(
+                  statusLabel,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                    color: statusColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class OwnerQrBottomSheet extends ConsumerStatefulWidget {
+  const OwnerQrBottomSheet({super.key});
+
+  @override
+  ConsumerState<OwnerQrBottomSheet> createState() => _OwnerQrBottomSheetState();
+}
+
+class _OwnerQrBottomSheetState extends ConsumerState<OwnerQrBottomSheet> {
+  String? _selectedMeal;
+
+  @override
+  void initState() {
+    super.initState();
+    final hour = DateTime.now().hour;
+    _selectedMeal = hour < 16 ? 'morning' : 'evening';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final messAsync = ref.watch(currentMessProvider);
+
+    const retroBg = Color(0xFFF8F2E5);
+    const retroSurface = Color(0xFFFFFDF8);
+    const retroSurface2 = Color(0xFFF1E7D4);
+    const retroGold = Color(0xFFD68B23);
+    const retroCream = Color(0xFF2B2013);
+    const retroMuted = Color(0xFF8A7A62);
+
+    if (messAsync.isLoading) {
+      return Container(
+        height: 350,
+        decoration: const BoxDecoration(
+          color: retroBg,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        ),
+        child: const Center(child: CircularProgressIndicator(color: retroGold)),
+      );
+    }
+
+    final mess = messAsync.value;
+    if (mess == null) {
+      return Container(
+        height: 350,
+        decoration: const BoxDecoration(
+          color: retroBg,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        ),
+        padding: const EdgeInsets.all(24),
+        alignment: Alignment.center,
+        child: Text(
+          'No active mess data found.',
+          style: GoogleFonts.plusJakartaSans(color: retroCream),
+        ),
+      );
+    }
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: retroBg,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      ),
+      padding: EdgeInsets.only(
+        left: 24,
+        right: 24,
+        top: 16,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 28,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 44,
+            height: 5,
+            decoration: BoxDecoration(
+              color: const Color(0x262B2013),
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: retroSurface,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: const Color(0x172B2013), width: 1.5),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x0F2B2013),
+                  blurRadius: 16,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: retroSurface2,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.qr_code,
+                        color: retroGold,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Today\'s Attendance QR 📱',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: retroCream,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Select a meal below. Residents can scan this code to check in.',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              color: retroMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    ChoiceChip(
+                      label: const Text('🌅 Morning'),
+                      selected: _selectedMeal == 'morning',
+                      onSelected: (selected) {
+                        if (selected) {
+                          setState(() => _selectedMeal = 'morning');
+                        }
+                      },
+                      selectedColor: retroSurface2,
+                      checkmarkColor: retroGold,
+                      labelStyle: GoogleFonts.plusJakartaSans(
+                        fontWeight: FontWeight.bold,
+                        color: _selectedMeal == 'morning'
+                            ? retroGold
+                            : retroMuted,
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    ChoiceChip(
+                      label: const Text('🌙 Evening'),
+                      selected: _selectedMeal == 'evening',
+                      onSelected: (selected) {
+                        if (selected) {
+                          setState(() => _selectedMeal = 'evening');
+                        }
+                      },
+                      selectedColor: retroSurface2,
+                      checkmarkColor: retroGold,
+                      labelStyle: GoogleFonts.plusJakartaSans(
+                        fontWeight: FontWeight.bold,
+                        color: _selectedMeal == 'evening'
+                            ? retroGold
+                            : retroMuted,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: const Color(0x172B2013),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: QrImageView(
+                    data: 'mess_attendance_qr:${mess.id}:${AppDateUtils.formatDateForDb(DateTime.now())}:$_selectedMeal',
+                    version: QrVersions.auto,
+                    size: 180.0,
+                    eyeStyle: const QrEyeStyle(
+                      eyeShape: QrEyeShape.square,
+                      color: Colors.black,
+                    ),
+                    dataModuleStyle: const QrDataModuleStyle(
+                      dataModuleShape: QrDataModuleShape.square,
+                      color: Colors.black,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  'Showing QR for: ${_selectedMeal == 'morning' ? '🌅 Morning Meal' : '🌙 Evening Meal'}',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: retroGold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/app_text_styles.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../providers/auth_provider.dart';
@@ -18,15 +17,23 @@ import '../widgets/today_meal_row.dart';
 import '../widgets/quick_stats_grid.dart';
 import '../widgets/quick_action_list.dart';
 import '../../attendance/screens/attendance_scanner_screen.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class MemberHomeScreen extends ConsumerWidget {
   const MemberHomeScreen({super.key});
 
+  // Retro design tokens
+  static const retroBg = Color(0xFFF8F2E5);
+  static const retroSurface = Color(0xFFFFFDF8);
+  static const retroSurface2 = Color(0xFFF1E7D4);
+  static const retroGold = Color(0xFFD68B23);
+  static const retroChili = Color(0xFFC2492F);
+  static const retroLeaf = Color(0xFF5C7A3E);
+  static const retroCream = Color(0xFF2B2013);
+  static const retroMuted = Color(0xFF8A7A62);
+  static const retroFaint = Color(0xFFAE9C81);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.colors;
-
     // Auth & Profile
     final userProfileAsync = ref.watch(userProfileProvider);
     final currentMemberAsync = ref.watch(currentMemberProvider);
@@ -42,9 +49,9 @@ class MemberHomeScreen extends ConsumerWidget {
     if (userProfileAsync.isLoading ||
         currentMemberAsync.isLoading ||
         messAsync.isLoading) {
-      return Scaffold(
-        backgroundColor: colors.bg,
-        body: const Center(child: CircularProgressIndicator()),
+      return const Scaffold(
+        backgroundColor: retroBg,
+        body: Center(child: CircularProgressIndicator(color: retroGold)),
       );
     }
 
@@ -54,12 +61,15 @@ class MemberHomeScreen extends ConsumerWidget {
 
     if (user == null || mess == null) {
       return Scaffold(
-        backgroundColor: colors.bg,
+        backgroundColor: retroBg,
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('No Mess data found. Please link or re-login.'),
+              Text(
+                'No Mess data found. Please link or re-login.',
+                style: GoogleFonts.plusJakartaSans(color: retroCream),
+              ),
               const SizedBox(height: 16),
               AppButton(
                 text: 'Sign Out',
@@ -115,9 +125,10 @@ class MemberHomeScreen extends ConsumerWidget {
         liveBillAsync.value?.totalAmount.toStringAsFixed(0) ?? '0';
 
     return Scaffold(
-      backgroundColor: colors.bg,
+      backgroundColor: retroBg,
       body: SafeArea(
         child: RefreshIndicator(
+          color: retroGold,
           onRefresh: () async {
             ref.invalidate(todayMenuProvider);
             ref.invalidate(todayAttendanceProvider);
@@ -133,8 +144,8 @@ class MemberHomeScreen extends ConsumerWidget {
                 // ─── CUSTOM HEADER ───
                 Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 18.0,
-                    vertical: 12.0,
+                    horizontal: 22.0,
+                    vertical: 18.0,
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -142,23 +153,27 @@ class MemberHomeScreen extends ConsumerWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Namaste 🙏',
-                            style:
-                                AppTextStyles.caption(
-                                  context,
-                                  color: colors.text3,
-                                ).copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 0.6,
+                          Row(
+                            children: [
+                              Text(
+                                '🙏 Namaste',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                  color: retroGold,
+                                  letterSpacing: 0.8,
                                 ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 4),
                           Text(
                             user.name,
-                            style: AppTextStyles.headingMedium(
-                              context,
-                              color: colors.text,
+                            style: GoogleFonts.fraunces(
+                              fontSize: 30,
+                              fontWeight: FontWeight.w600,
+                              color: retroCream,
+                              letterSpacing: -0.5,
                             ),
                           ),
                         ],
@@ -169,44 +184,68 @@ class MemberHomeScreen extends ConsumerWidget {
                           GestureDetector(
                             onTap: () => context.push('/notifications'),
                             child: Container(
-                              width: 38,
-                              height: 38,
+                              width: 40,
+                              height: 40,
                               decoration: BoxDecoration(
-                                color: colors.card,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: colors.cardBorder),
+                                color: retroSurface,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: const Color(0x172B2013), width: 1.2),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x0F2B2013),
+                                    blurRadius: 8,
+                                    offset: Offset(0, 2),
+                                  ),
+                                ],
                               ),
-                              child: Badge(
-                                isLabelVisible: unreadNotifications > 0,
-                                label: Text(
-                                  unreadNotifications > 9
-                                      ? '9+'
-                                      : '$unreadNotifications',
-                                ),
-                                child: Icon(
-                                  Icons.notifications_none,
-                                  size: 18,
-                                  color: colors.text2,
-                                ),
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  const Icon(
+                                    Icons.notifications_none_outlined,
+                                    size: 18,
+                                    color: retroMuted,
+                                  ),
+                                  if (unreadNotifications > 0)
+                                    Positioned(
+                                      top: 6,
+                                      right: 6,
+                                      child: Container(
+                                        width: 8,
+                                        height: 8,
+                                        decoration: const BoxDecoration(
+                                          color: retroChili,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                    ),
+                                ],
                               ),
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          // Profile / Theme Toggle
+                          const SizedBox(width: 10),
+                          // Profile
                           GestureDetector(
                             onTap: () => context.push('/profile'),
                             child: Container(
-                              width: 38,
-                              height: 38,
+                              width: 40,
+                              height: 40,
                               decoration: BoxDecoration(
-                                color: colors.card,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: colors.cardBorder),
+                                color: retroSurface,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: const Color(0x172B2013), width: 1.2),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x0F2B2013),
+                                    blurRadius: 8,
+                                    offset: Offset(0, 2),
+                                  ),
+                                ],
                               ),
-                              child: Icon(
-                                Icons.person_outline,
+                              child: const Icon(
+                                Icons.person_outline_outlined,
                                 size: 18,
-                                color: colors.text2,
+                                color: retroMuted,
                               ),
                             ),
                           ),
@@ -249,10 +288,16 @@ class MemberHomeScreen extends ConsumerWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      color: colors.card,
+                      color: retroSurface,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: colors.cardBorder),
-                      boxShadow: colors.shadowSm,
+                      border: Border.all(color: const Color(0x172B2013), width: 1.5),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x0F2B2013),
+                          blurRadius: 16,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,12 +307,12 @@ class MemberHomeScreen extends ConsumerWidget {
                             Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: colors.yellowLight,
+                                color: retroSurface2,
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: Icon(
+                              child: const Icon(
                                 Icons.qr_code_scanner,
-                                color: colors.yellowDark,
+                                color: retroGold,
                                 size: 24,
                               ),
                             ),
@@ -278,17 +323,18 @@ class MemberHomeScreen extends ConsumerWidget {
                                 children: [
                                   Text(
                                     'QR Attendance Check-In 📲',
-                                    style: AppTextStyles.bodyLarge(
-                                      context,
-                                      color: colors.text,
-                                    ).copyWith(fontWeight: FontWeight.bold),
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.bold,
+                                      color: retroCream,
+                                    ),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
                                     'Scan the owner\'s QR code to check in for today\'s meals.',
-                                    style: AppTextStyles.caption(
-                                      context,
-                                      color: colors.text2,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 12,
+                                      color: retroMuted,
                                     ),
                                   ),
                                 ],
@@ -322,8 +368,8 @@ class MemberHomeScreen extends ConsumerWidget {
                           width: double.infinity,
                           child: ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: colors.yellow,
-                              foregroundColor: colors.yellowDark,
+                              backgroundColor: retroGold,
+                              foregroundColor: const Color(0xFF2A1B08),
                               elevation: 0,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -351,20 +397,20 @@ class MemberHomeScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
 
                 // ─── MONTHLY STATS ───
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  padding: const EdgeInsets.only(left: 22.0, top: 30.0, bottom: 14.0),
                   child: Text(
-                    'This Month Stats 📊',
-                    style: AppTextStyles.headingSmall(
-                      context,
-                      color: colors.text,
+                    'This month',
+                    style: GoogleFonts.fraunces(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: retroCream,
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: QuickStatsGrid(
@@ -374,20 +420,19 @@ class MemberHomeScreen extends ConsumerWidget {
                     avgRating: '—',
                   ),
                 ),
-                const SizedBox(height: 24),
 
                 // ─── QUICK ACTIONS ───
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  padding: const EdgeInsets.only(left: 22.0, top: 30.0, bottom: 14.0),
                   child: Text(
-                    'Quick Actions ⚡',
-                    style: AppTextStyles.headingSmall(
-                      context,
-                      color: colors.text,
+                    'Quick actions',
+                    style: GoogleFonts.fraunces(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: retroCream,
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
                 QuickActionList(
                   messId: mess.id,
                   memberId: memberId,
@@ -403,29 +448,28 @@ class MemberHomeScreen extends ConsumerWidget {
   }
 
   Widget _buildAttendanceStatusPill(BuildContext context, String mealName, String status) {
-    final colors = context.colors;
     Color statusColor;
     IconData statusIcon;
     String statusLabel;
 
     switch (status) {
       case 'ate':
-        statusColor = colors.green;
+        statusColor = retroLeaf;
         statusIcon = Icons.check_circle_outline;
         statusLabel = 'Ate';
         break;
       case 'skip':
-        statusColor = colors.red;
+        statusColor = retroChili;
         statusIcon = Icons.cancel_outlined;
         statusLabel = 'Skipped';
         break;
       case 'leave':
-        statusColor = colors.blue;
+        statusColor = retroGold;
         statusIcon = Icons.time_to_leave;
         statusLabel = 'On Leave';
         break;
       default:
-        statusColor = colors.orange;
+        statusColor = retroMuted;
         statusIcon = Icons.pending_outlined;
         statusLabel = 'Pending';
     }
@@ -449,13 +493,18 @@ class MemberHomeScreen extends ConsumerWidget {
               children: [
                 Text(
                   mealName,
-                  style: AppTextStyles.caption(context, color: colors.text3).copyWith(fontSize: 10),
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 10,
+                    color: retroFaint,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 Text(
                   statusLabel,
-                  style: AppTextStyles.bodyMedium(context, color: statusColor).copyWith(
+                  style: GoogleFonts.plusJakartaSans(
                     fontWeight: FontWeight.bold,
                     fontSize: 12,
+                    color: statusColor,
                   ),
                 ),
               ],

@@ -390,55 +390,55 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         color: colors.yellowDark,
                       ).copyWith(fontWeight: FontWeight.bold),
                     ),
+                    const SizedBox(height: 12),
+                    const Divider(height: 1),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Text(
+                          'Join Code: ',
+                          style: AppTextStyles.bodyMedium(
+                            context,
+                            color: colors.text2,
+                          ),
+                        ),
+                        SelectableText(
+                          mess.joinCode,
+                          style:
+                              AppTextStyles.bodyLarge(
+                                context,
+                                color: colors.yellowDark,
+                              ).copyWith(
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1.2,
+                              ),
+                        ),
+                        const SizedBox(width: 8),
+                        IconButton(
+                          icon: Icon(
+                            Icons.copy,
+                            size: 16,
+                            color: colors.yellowDark,
+                          ),
+                          constraints: const BoxConstraints(),
+                          padding: EdgeInsets.zero,
+                          onPressed: () {
+                            Clipboard.setData(
+                              ClipboardData(text: mess.joinCode),
+                            );
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Join Code copied to clipboard!',
+                                ),
+                                backgroundColor: Colors.green,
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
                     if (user.role == 'owner') ...[
-                      const SizedBox(height: 12),
-                      const Divider(height: 1),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Text(
-                            'Join Code: ',
-                            style: AppTextStyles.bodyMedium(
-                              context,
-                              color: colors.text2,
-                            ),
-                          ),
-                          SelectableText(
-                            mess.joinCode,
-                            style:
-                                AppTextStyles.bodyLarge(
-                                  context,
-                                  color: colors.yellowDark,
-                                ).copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 1.2,
-                                ),
-                          ),
-                          const SizedBox(width: 8),
-                          IconButton(
-                            icon: Icon(
-                              Icons.copy,
-                              size: 16,
-                              color: colors.yellowDark,
-                            ),
-                            constraints: const BoxConstraints(),
-                            padding: EdgeInsets.zero,
-                            onPressed: () {
-                              Clipboard.setData(
-                                ClipboardData(text: mess.joinCode),
-                              );
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Join Code copied to clipboard!',
-                                  ),
-                                  backgroundColor: Colors.green,
-                                ),
-                              );
-                            },
-                          ),
-                        ],
-                      ),
                       const SizedBox(height: 12),
                       const Divider(height: 1),
                       const SizedBox(height: 12),
