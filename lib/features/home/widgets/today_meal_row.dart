@@ -12,24 +12,9 @@ class TodayMealRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Retro design tokens
     const retroSurface = Color(0xFFFFFDF8);
-    const retroSurface2 = Color(0xFFF1E7D4);
     const retroGold = Color(0xFFD68B23);
     const retroCream = Color(0xFF2B2013);
-    const retroMuted = Color(0xFF8A7A62);
-    const retroFaint = Color(0xFFAE9C81);
-
-    final morningLabel = menu?.morningLabel.isNotEmpty == true
-        ? menu!.morningLabel
-        : 'Menu not set';
-    final eveningLabel = menu?.eveningLabel.isNotEmpty == true
-        ? menu!.eveningLabel
-        : 'Menu not set';
-    final morningTime = 'Morning';
-    final eveningTime = menu?.eveningTime.isNotEmpty == true
-        ? menu!.eveningTime
-        : '8:00 PM';
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -76,155 +61,14 @@ class TodayMealRow extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 3),
-                      const Icon(
-                        Icons.chevron_right,
-                        size: 12,
-                        color: retroGold,
-                      ),
+                      const Icon(Icons.chevron_right, size: 12, color: retroGold),
                     ],
                   ),
                 ),
             ],
           ),
           const SizedBox(height: 20),
-
-          // Custom Plate Illustration
           _buildPlateIllustration(),
-
-          const SizedBox(height: 18),
-
-          // Meal List
-          Column(
-            children: [
-              // Breakfast
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 13.0, horizontal: 4.0),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: retroGold.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(11),
-                      ),
-                      alignment: Alignment.center,
-                      child: const Icon(
-                        Icons.wb_sunny_outlined,
-                        size: 17,
-                        color: retroGold,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'BREAKFAST',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: retroFaint,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            morningLabel,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w500,
-                              color: retroCream,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: retroSurface2,
-                        borderRadius: BorderRadius.circular(9),
-                      ),
-                      child: Text(
-                        morningTime,
-                        style: GoogleFonts.ibmPlexMono(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                          color: retroMuted,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Divider(height: 1, color: Color(0x172B2013)),
-              // Dinner
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 13.0, horizontal: 4.0),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: retroCream.withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(11),
-                      ),
-                      alignment: Alignment.center,
-                      child: const Icon(
-                        Icons.nightlight_round_outlined,
-                        size: 17,
-                        color: retroMuted,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'DINNER',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: retroFaint,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            eveningLabel,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w500,
-                              color: retroCream,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: retroSurface2,
-                        borderRadius: BorderRadius.circular(9),
-                      ),
-                      child: Text(
-                        eveningTime,
-                        style: GoogleFonts.ibmPlexMono(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                          color: retroMuted,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );
@@ -237,13 +81,20 @@ class TodayMealRow extends StatelessWidget {
     final isMorningAte = morningStatus == 'ate';
     final isEveningAte = eveningStatus == 'ate';
 
+    final morningLabel = menu?.morningLabel.isNotEmpty == true
+        ? menu!.morningLabel
+        : 'Menu not set';
+    final eveningLabel = menu?.eveningLabel.isNotEmpty == true
+        ? menu!.eveningLabel
+        : 'Menu not set';
+
     return Center(
       child: SizedBox(
         width: 220,
         height: 220,
         child: Stack(
           children: [
-            // 1. Plate Base
+            // Plate Base
             Container(
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
@@ -261,7 +112,7 @@ class TodayMealRow extends StatelessWidget {
                 ],
               ),
             ),
-            // 2. Dashed Plate Rim (Solid line inside plate)
+            // Inner Rim
             Center(
               child: Container(
                 width: 192,
@@ -275,22 +126,22 @@ class TodayMealRow extends StatelessWidget {
                 ),
               ),
             ),
-            // 3. Breakfast Katori
+            // Breakfast Katori
             Positioned(
               top: 26,
               left: 22,
               child: _buildKatori(
-                label: 'Breakfast',
+                label: morningLabel,
                 isFilled: isMorningAte,
                 icon: Icons.wb_sunny_outlined,
               ),
             ),
-            // 4. Dinner Katori
+            // Dinner Katori
             Positioned(
               bottom: 24,
               right: 22,
               child: _buildKatori(
-                label: 'Dinner',
+                label: eveningLabel,
                 isFilled: isEveningAte,
                 icon: Icons.nightlight_round_outlined,
               ),
@@ -326,18 +177,22 @@ class TodayMealRow extends StatelessWidget {
           ],
         ),
         alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 20, color: const Color(0xFF2A1B08)),
+            Icon(icon, size: 16, color: const Color(0xFF2A1B08)),
             const SizedBox(height: 3),
             Text(
               label,
               style: GoogleFonts.plusJakartaSans(
-                fontSize: 10,
+                fontSize: 9,
                 fontWeight: FontWeight.w700,
                 color: const Color(0xFF3A2609),
               ),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
@@ -355,18 +210,22 @@ class TodayMealRow extends StatelessWidget {
           ),
         ),
         alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 20, color: const Color(0xFF8A7A62)),
+            Icon(icon, size: 16, color: const Color(0xFF8A7A62)),
             const SizedBox(height: 3),
             Text(
               label,
               style: GoogleFonts.plusJakartaSans(
-                fontSize: 10,
+                fontSize: 9,
                 fontWeight: FontWeight.w600,
                 color: const Color(0xFF8A7A62),
               ),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
