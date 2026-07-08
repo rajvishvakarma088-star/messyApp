@@ -13,9 +13,10 @@ class BillModel {
   final double leaveSavings;
   final double maintenanceCharge;
   final double totalAmount;
-  final String status; // "due" | "paid" | "partial"
+  final String status; // "due" | "paid" | "partial" | "pending_verification"
   final DateTime? paidAt;
   final String? paymentMethod; // "upi" | "cash" | "online"
+  final String? utrNumber; // 12-digit transaction reference
 
   BillModel({
     required this.memberId,
@@ -33,6 +34,7 @@ class BillModel {
     required this.status,
     this.paidAt,
     this.paymentMethod,
+    this.utrNumber,
   });
 
   factory BillModel.fromJson(Map<String, dynamic> json, String documentId) {
@@ -52,6 +54,7 @@ class BillModel {
       status: json['status'] ?? 'due',
       paidAt: (json['paidAt'] as Timestamp?)?.toDate(),
       paymentMethod: json['paymentMethod'],
+      utrNumber: json['utrNumber'],
     );
   }
 
@@ -71,6 +74,7 @@ class BillModel {
       'status': status,
       'paidAt': paidAt != null ? Timestamp.fromDate(paidAt!) : null,
       'paymentMethod': paymentMethod,
+      'utrNumber': utrNumber,
     };
   }
 
@@ -89,6 +93,7 @@ class BillModel {
     String? status,
     DateTime? paidAt,
     String? paymentMethod,
+    String? utrNumber,
     bool clearPayment = false,
   }) {
     return BillModel(
@@ -107,6 +112,7 @@ class BillModel {
       status: status ?? this.status,
       paidAt: clearPayment ? null : paidAt ?? this.paidAt,
       paymentMethod: clearPayment ? null : paymentMethod ?? this.paymentMethod,
+      utrNumber: clearPayment ? null : utrNumber ?? this.utrNumber,
     );
   }
 }

@@ -74,3 +74,8 @@ final liveMonthlyBillProvider = FutureProvider<BillModel?>((ref) async {
 
   return calculatedBill;
 });
+
+final pendingVerificationBillsProvider = Provider<List<BillModel>>((ref) {
+  final allBills = ref.watch(allBillsForMonthProvider).value ?? [];
+  return allBills.where((bill) => bill.status == 'pending_verification').toList();
+});

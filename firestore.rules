@@ -114,6 +114,14 @@ service cloud.firestore {
         }
       }
 
+      // --- Optimized Flat Attendance Records Collection ---
+      match /attendance_records/{recordId} {
+        allow read: if isMessMember(messId) || isMessOwner(messId);
+        allow write: if isMessOwner(messId) ||
+          (request.resource.data != null && isCurrentUsersMember(messId, request.resource.data.memberId)) ||
+          (resource != null && isCurrentUsersMember(messId, resource.data.memberId));
+      }
+
       // --- Menu Subcollection ---
       match /menu/{date} {
         allow read: if isMessMember(messId) || isMessOwner(messId);

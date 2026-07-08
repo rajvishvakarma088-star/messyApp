@@ -124,6 +124,62 @@ class BillService {
         });
   }
 
+  Future<void> submitUtrNumber(
+    String messId,
+    String memberId,
+    String month,
+    String utr,
+  ) async {
+    await _db
+        .collection('messes')
+        .doc(messId)
+        .collection('bills')
+        .doc(month)
+        .collection('records')
+        .doc(memberId)
+        .update({
+      'status': 'pending_verification',
+      'utrNumber': utr,
+    });
+  }
+
+  Future<void> approveUtrBill(
+    String messId,
+    String memberId,
+    String month,
+  ) async {
+    await _db
+        .collection('messes')
+        .doc(messId)
+        .collection('bills')
+        .doc(month)
+        .collection('records')
+        .doc(memberId)
+        .update({
+      'status': 'paid',
+      'paidAt': FieldValue.serverTimestamp(),
+      'paymentMethod': 'upi',
+    });
+  }
+
+  Future<void> rejectUtrBill(
+    String messId,
+    String memberId,
+    String month,
+  ) async {
+    await _db
+        .collection('messes')
+        .doc(messId)
+        .collection('bills')
+        .doc(month)
+        .collection('records')
+        .doc(memberId)
+        .update({
+      'status': 'due',
+      'utrNumber': null,
+    });
+  }
+
   Stream<BillModel?> streamMemberBill(
     String messId,
     String memberId,

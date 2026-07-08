@@ -7,6 +7,7 @@ class AttendanceRecordModel {
   final String eveningStatus; // "ate" | "skip" | "leave" | "pending"
   final DateTime? markedAt;
   final String markedBy;
+  final String date; // "YYYY-MM-DD"
 
   AttendanceRecordModel({
     required this.memberId,
@@ -15,6 +16,7 @@ class AttendanceRecordModel {
     required this.eveningStatus,
     this.markedAt,
     required this.markedBy,
+    this.date = '',
   });
 
   factory AttendanceRecordModel.fromJson(
@@ -28,6 +30,7 @@ class AttendanceRecordModel {
       eveningStatus: json['eveningStatus'] ?? 'pending',
       markedAt: (json['markedAt'] as Timestamp?)?.toDate(),
       markedBy: json['markedBy'] ?? '',
+      date: json['date'] ?? (documentId.contains('_') ? documentId.split('_').last : ''),
     );
   }
 
@@ -39,6 +42,7 @@ class AttendanceRecordModel {
       'eveningStatus': eveningStatus,
       'markedAt': markedAt != null ? Timestamp.fromDate(markedAt!) : null,
       'markedBy': markedBy,
+      'date': date,
     };
   }
 
@@ -47,6 +51,7 @@ class AttendanceRecordModel {
     String? eveningStatus,
     DateTime? markedAt,
     String? markedBy,
+    String? date,
   }) {
     return AttendanceRecordModel(
       memberId: memberId,
@@ -55,6 +60,7 @@ class AttendanceRecordModel {
       eveningStatus: eveningStatus ?? this.eveningStatus,
       markedAt: markedAt ?? this.markedAt,
       markedBy: markedBy ?? this.markedBy,
+      date: date ?? this.date,
     );
   }
 }

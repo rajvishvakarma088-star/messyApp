@@ -54,6 +54,8 @@ dependencies:
   cached_network_image: ^3.3.1
   lottie: ^3.1.0
   gap: ^3.0.1
+  pdf: ^3.12.0
+  printing: ^5.13.1
 
 dev_dependencies:
   flutter_test:

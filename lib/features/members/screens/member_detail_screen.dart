@@ -6,9 +6,14 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/stat_card.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/member_provider.dart';
+import '../../../providers/mess_provider.dart';
 import '../../../services/member_service.dart';
+import '../../../services/report_service.dart';
 import '../../../models/member_model.dart';
 import '../../../models/leave_model.dart';
+import '../../../models/attendance_record_model.dart';
+import '../../../models/bill_model.dart';
+import '../../../core/utils/date_utils.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class MemberDetailScreen extends ConsumerStatefulWidget {
@@ -70,6 +75,62 @@ class _MemberDetailScreenState extends ConsumerState<MemberDetailScreen> {
       );
     } finally {
       setState(() => _isLoading = false);
+    }
+  }
+
+  void _exportPdfReport(MemberModel member, String messId) async {
+    setState(() => _isLoading = true);
+    try {
+      final month = AppDateUtils.formatMonthForDb(DateTime.now());
+      
+      final mess = ref.read(currentMessProvider).value;
+      if (mess == null) throw 'Mess configurations not loaded.';
+
+      final attendanceSnap = await FirebaseFirestore.instance
+          .collection('messes')
+          .doc(messId)
+          .collection('attendance_records')
+          .where('memberId', isEqualTo: member.id)
+          .where('month', isEqualTo: month)
+          .get();
+
+      final List<AttendanceRecordModel> attendanceList = attendanceSnap.docs
+          .map((doc) => AttendanceRecordModel.fromJson(doc.data(), doc.id))
+          .toList();
+
+      final billDoc = await FirebaseFirestore.instance
+          .collection('messes')
+          .doc(messId)
+          .collection('bills')
+          .doc(month)
+          .collection('records')
+          .doc(member.id)
+          .get();
+
+      BillModel? bill;
+      if (billDoc.exists && billDoc.data() != null) {
+        bill = BillModel.fromJson(billDoc.data()!, billDoc.id);
+      }
+
+      final reportService = ReportService();
+      await reportService.generateAndShareReport(
+        mess: mess,
+        memberName: member.name,
+        memberPlan: member.plan,
+        month: month,
+        attendance: attendanceList,
+        bill: bill,
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to generate report: $e'), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -320,23 +381,36 @@ class _MemberDetailScreenState extends ConsumerState<MemberDetailScreen> {
                         .where((l) => l.status == 'pending')
                         .length;
 
-                    return Row(
+                    return Column(
                       children: [
-                        Expanded(
-                          child: StatCard(
-                            title: 'Leaves Taken',
-                            value: '$approved Days',
-                            icon: Icons.check_circle_outline,
-                          ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: StatCard(
+                                title: 'Leaves Taken',
+                                value: '$approved Days',
+                                icon: Icons.check_circle_outline,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: StatCard(
+                                title: 'Pending Leaves',
+                                value: '$pending Requests',
+                                icon: Icons.hourglass_empty,
+                                textColor: pending > 0 ? colors.orange : null,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: StatCard(
-                            title: 'Pending Leaves',
-                            value: '$pending Requests',
-                            icon: Icons.hourglass_empty,
-                            textColor: pending > 0 ? colors.orange : null,
-                          ),
+                        const SizedBox(height: 16),
+                        AppButton(
+                          text: 'Export Monthly Statement PDF',
+                          icon: const Icon(Icons.picture_as_pdf, size: 18),
+                          backgroundColor: colors.cardBorder,
+                          textColor: colors.text,
+                          isLoading: _isLoading,
+                          onPressed: () => _exportPdfReport(member, messId),
                         ),
                       ],
                     );

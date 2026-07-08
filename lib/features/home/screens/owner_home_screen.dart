@@ -12,6 +12,8 @@ import '../../../providers/member_provider.dart';
 import '../../../providers/leave_provider.dart';
 import '../../../providers/attendance_provider.dart';
 import '../../../providers/notification_provider.dart';
+import '../../../providers/bill_provider.dart';
+import '../../../core/utils/date_utils.dart';
 
 class OwnerHomeScreen extends ConsumerWidget {
   const OwnerHomeScreen({super.key});
@@ -287,6 +289,9 @@ class OwnerHomeScreen extends ConsumerWidget {
 
                 const SizedBox(height: 16),
 
+                // ─── UPI VERIFICATION QUEUE ───
+                _buildVerificationQueue(context, ref, colors, mess.id),
+
                 // ─── PENDING ACTIONS ───
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -470,6 +475,153 @@ class OwnerHomeScreen extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildVerificationQueue(
+    BuildContext context,
+    WidgetRef ref,
+    AppColorsExtension colors,
+    String messId,
+  ) {
+    final pendingBills = ref.watch(pendingVerificationBillsProvider);
+
+    if (pendingBills.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Confirm Payments 💸',
+            style: AppTextStyles.headingSmall(
+              context,
+              color: colors.text,
+            ),
+          ),
+          const SizedBox(height: 12),
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: pendingBills.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
+            itemBuilder: (context, index) {
+              final bill = pendingBills[index];
+              return Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: colors.card,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: colors.cardBorder),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            bill.memberName,
+                            style: AppTextStyles.bodyLarge(
+                              context,
+                              color: colors.text,
+                            ).copyWith(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        Text(
+                          '₹${bill.totalAmount.toStringAsFixed(2)}',
+                          style: AppTextStyles.bodyLarge(
+                            context,
+                            color: colors.yellow,
+                          ).copyWith(fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'UTR/Ref No: ${bill.utrNumber ?? "N/A"}',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        color: colors.text2,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Month: ${AppDateUtils.formatDisplayMonth(bill.month)}',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 10,
+                        color: colors.text3,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: () async {
+                            final billService = ref.read(billServiceProvider);
+                            await billService.rejectUtrBill(
+                              messId,
+                              bill.memberId,
+                              bill.month,
+                            );
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Payment verification rejected.'),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          },
+                          child: const Text(
+                            'Reject',
+                            style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ElevatedButton(
+                          onPressed: () async {
+                            final billService = ref.read(billServiceProvider);
+                            await billService.approveUtrBill(
+                              messId,
+                              bill.memberId,
+                              bill.month,
+                            );
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Payment approved and marked as PAID!'),
+                                  backgroundColor: Colors.green,
+                                ),
+                              );
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: colors.green,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          child: const Text('Approve'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 12),
+        ],
       ),
     );
   }
