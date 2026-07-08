@@ -96,8 +96,8 @@ service cloud.firestore {
 
       // --- Members Subcollection ---
       match /members/{memberId} {
-        // Members can view the list of residents, owners have full control
-        allow read: if isMessMember(messId) || isMessOwner(messId);
+        // Anyone authenticated can read member details (needed when lookup prior to joining)
+        allow read: if isAuthenticated();
         allow create, update: if isUser(memberId) || isMessOwner(messId) || isCurrentUsersMember(messId, memberId);
         allow delete: if isMessOwner(messId);
       }

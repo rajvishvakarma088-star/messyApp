@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_button.dart';
@@ -126,6 +128,139 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         SnackBar(content: Text('Failed: $e'), backgroundColor: Colors.red),
       );
     }
+  }
+
+  void _editUpiId(BuildContext context, String messId, String currentUpi) {
+    final controller = TextEditingController(text: currentUpi);
+    final formKey = GlobalKey<FormState>();
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        final colors = context.colors;
+        return AlertDialog(
+          backgroundColor: colors.bg,
+          surfaceTintColor: Colors.transparent,
+          title: Text(
+            'Configure UPI ID',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: colors.text,
+            ),
+          ),
+          content: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'This UPI ID will receive payment transfers from residents.',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    color: colors.text2,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: controller,
+                  style: GoogleFonts.plusJakartaSans(color: colors.text),
+                  decoration: InputDecoration(
+                    hintText: 'e.g. owner@upi',
+                    hintStyle: GoogleFonts.plusJakartaSans(color: colors.text3),
+                    filled: true,
+                    fillColor: colors.card,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: colors.cardBorder),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: colors.yellow, width: 1.5),
+                    ),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'UPI ID is required';
+                    }
+                    final upiRegex = RegExp(r'^[\w\.\-_]+@[\w\-]+$');
+                    if (!upiRegex.hasMatch(value.trim())) {
+                      return 'Enter a valid UPI ID (e.g. name@bank)';
+                    }
+                    return null;
+                  },
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(
+                'Cancel',
+                style: GoogleFonts.plusJakartaSans(
+                  color: colors.text3,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                if (formKey.currentState!.validate()) {
+                  final newUpi = controller.text.trim();
+                  setState(() => _isLoading = true);
+                  try {
+                    await FirebaseFirestore.instance
+                        .collection('messes')
+                        .doc(messId)
+                        .update({'upiId': newUpi});
+                    
+                    ref.invalidate(currentMessProvider);
+                    
+                    if (dialogContext.mounted) {
+                      Navigator.pop(dialogContext);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('UPI ID updated successfully!'),
+                          backgroundColor: Colors.green,
+                        ),
+                      );
+                    }
+                  } catch (e) {
+                    if (dialogContext.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Failed to update: $e'),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                    }
+                  } finally {
+                    setState(() => _isLoading = false);
+                  }
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: colors.yellow,
+                foregroundColor: Colors.black,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: Text(
+                'Save',
+                style: GoogleFonts.plusJakartaSans(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -301,6 +436,46 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 ),
                               );
                             },
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      const Divider(height: 1),
+                      const SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'UPI ID (for payments)',
+                                  style: AppTextStyles.caption(
+                                    context,
+                                    color: colors.text3,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  mess.upiId.isEmpty ? 'Not Configured' : mess.upiId,
+                                  style: AppTextStyles.bodyLarge(
+                                    context,
+                                    color: colors.text,
+                                  ).copyWith(fontWeight: FontWeight.bold),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            icon: Icon(
+                              Icons.edit,
+                              size: 18,
+                              color: colors.yellowDark,
+                            ),
+                            constraints: const BoxConstraints(),
+                            padding: EdgeInsets.zero,
+                            onPressed: () => _editUpiId(context, mess.id, mess.upiId),
                           ),
                         ],
                       ),

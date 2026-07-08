@@ -42,28 +42,15 @@ class PayActionRow extends ConsumerWidget {
     );
 
     try {
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-        if (context.mounted) {
-          _showUtrInputDialog(context);
-        }
-      } else {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Could not open UPI apps. Make sure BHIM, GPay, or PhonePe is installed.',
-              ),
-              backgroundColor: Colors.orange,
-            ),
-          );
-        }
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (context.mounted) {
+        _showUtrInputDialog(context);
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error launching payment: $e'),
+            content: Text('Could not launch payment app: $e'),
             backgroundColor: Colors.red,
           ),
         );
