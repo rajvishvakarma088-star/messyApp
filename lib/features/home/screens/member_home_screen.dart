@@ -17,6 +17,8 @@ import '../widgets/hero_mess_card.dart';
 import '../widgets/today_meal_row.dart';
 import '../widgets/quick_stats_grid.dart';
 import '../widgets/quick_action_list.dart';
+import '../../attendance/screens/attendance_scanner_screen.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class MemberHomeScreen extends ConsumerWidget {
   const MemberHomeScreen({super.key});
@@ -240,6 +242,117 @@ class MemberHomeScreen extends ConsumerWidget {
 
                 const SizedBox(height: 20),
 
+                // ─── QR CODE ATTENDANCE SCANNER CARD ───
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: colors.card,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: colors.cardBorder),
+                      boxShadow: colors.shadowSm,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: colors.yellowLight,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                Icons.qr_code_scanner,
+                                color: colors.yellowDark,
+                                size: 24,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'QR Attendance Check-In 📲',
+                                    style: AppTextStyles.bodyLarge(
+                                      context,
+                                      color: colors.text,
+                                    ).copyWith(fontWeight: FontWeight.bold),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Scan the owner\'s QR code to check in for today\'s meals.',
+                                    style: AppTextStyles.caption(
+                                      context,
+                                      color: colors.text2,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        // Quick status rows for meals
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildAttendanceStatusPill(
+                                context,
+                                '🌅 Morning Meal',
+                                myAttendance.morningStatus,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _buildAttendanceStatusPill(
+                                context,
+                                '🌙 Evening Meal',
+                                myAttendance.eveningStatus,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: colors.yellow,
+                              foregroundColor: colors.yellowDark,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                            ),
+                            icon: const Icon(Icons.camera_alt_outlined, size: 20),
+                            label: Text(
+                              'Open QR Scanner',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
+                            ),
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => const AttendanceScannerScreen(),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
                 // ─── MONTHLY STATS ───
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -285,6 +398,70 @@ class MemberHomeScreen extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildAttendanceStatusPill(BuildContext context, String mealName, String status) {
+    final colors = context.colors;
+    Color statusColor;
+    IconData statusIcon;
+    String statusLabel;
+
+    switch (status) {
+      case 'ate':
+        statusColor = colors.green;
+        statusIcon = Icons.check_circle_outline;
+        statusLabel = 'Ate';
+        break;
+      case 'skip':
+        statusColor = colors.red;
+        statusIcon = Icons.cancel_outlined;
+        statusLabel = 'Skipped';
+        break;
+      case 'leave':
+        statusColor = colors.blue;
+        statusIcon = Icons.time_to_leave;
+        statusLabel = 'On Leave';
+        break;
+      default:
+        statusColor = colors.orange;
+        statusIcon = Icons.pending_outlined;
+        statusLabel = 'Pending';
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: statusColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: statusColor.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(statusIcon, color: statusColor, size: 16),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  mealName,
+                  style: AppTextStyles.caption(context, color: colors.text3).copyWith(fontSize: 10),
+                ),
+                Text(
+                  statusLabel,
+                  style: AppTextStyles.bodyMedium(context, color: statusColor).copyWith(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -14,12 +14,28 @@ import '../../../providers/attendance_provider.dart';
 import '../../../providers/notification_provider.dart';
 import '../../../providers/bill_provider.dart';
 import '../../../core/utils/date_utils.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
-class OwnerHomeScreen extends ConsumerWidget {
+class OwnerHomeScreen extends ConsumerStatefulWidget {
   const OwnerHomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OwnerHomeScreen> createState() => _OwnerHomeScreenState();
+}
+
+class _OwnerHomeScreenState extends ConsumerState<OwnerHomeScreen> {
+  String? _selectedMeal;
+
+  @override
+  void initState() {
+    super.initState();
+    final hour = DateTime.now().hour;
+    _selectedMeal = hour < 16 ? 'morning' : 'evening';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ref = this.ref;
     final colors = context.colors;
 
     final userProfileAsync = ref.watch(userProfileProvider);
@@ -281,6 +297,148 @@ class OwnerHomeScreen extends ConsumerWidget {
                               ],
                             ),
                           ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // ─── ATTENDANCE QR CODE GENERATOR CARD ───
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16.0,
+                    vertical: 8.0,
+                  ),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: colors.card,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: colors.cardBorder),
+                      boxShadow: colors.shadowSm,
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: colors.yellowLight,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                Icons.qr_code,
+                                color: colors.yellowDark,
+                                size: 24,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Today\'s Attendance QR 📱',
+                                    style: AppTextStyles.bodyLarge(
+                                      context,
+                                      color: colors.text,
+                                    ).copyWith(fontWeight: FontWeight.bold),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Select a meal below. Residents can scan this code to check in.',
+                                    style: AppTextStyles.caption(
+                                      context,
+                                      color: colors.text2,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        // Segmented choice chips
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            ChoiceChip(
+                              label: const Text('🌅 Morning'),
+                              selected: _selectedMeal == 'morning',
+                              onSelected: (selected) {
+                                if (selected) {
+                                  setState(() => _selectedMeal = 'morning');
+                                }
+                              },
+                              selectedColor: colors.yellowLight,
+                              checkmarkColor: colors.yellowDark,
+                              labelStyle: GoogleFonts.plusJakartaSans(
+                                fontWeight: FontWeight.bold,
+                                color: _selectedMeal == 'morning'
+                                    ? colors.yellowDark
+                                    : colors.text2,
+                                fontSize: 13,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            ChoiceChip(
+                              label: const Text('🌙 Evening'),
+                              selected: _selectedMeal == 'evening',
+                              onSelected: (selected) {
+                                if (selected) {
+                                  setState(() => _selectedMeal = 'evening');
+                                }
+                              },
+                              selectedColor: colors.yellowLight,
+                              checkmarkColor: colors.yellowDark,
+                              labelStyle: GoogleFonts.plusJakartaSans(
+                                fontWeight: FontWeight.bold,
+                                color: _selectedMeal == 'evening'
+                                    ? colors.yellowDark
+                                    : colors.text2,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 20),
+                        // QR Code Container
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: colors.cardBorder,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: QrImageView(
+                            data: 'mess_attendance_qr:${mess.id}:${AppDateUtils.formatDateForDb(DateTime.now())}:$_selectedMeal',
+                            version: QrVersions.auto,
+                            size: 180.0,
+                            eyeStyle: const QrEyeStyle(
+                              eyeShape: QrEyeShape.square,
+                              color: Colors.black,
+                            ),
+                            dataModuleStyle: const QrDataModuleStyle(
+                              dataModuleShape: QrDataModuleShape.square,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Text(
+                          'Showing QR for: ${_selectedMeal == 'morning' ? '🌅 Morning Meal' : '🌙 Evening Meal'}',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: colors.yellowDark,
+                          ),
                         ),
                       ],
                     ),
